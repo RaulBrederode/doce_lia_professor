@@ -4,7 +4,7 @@ Guia para o Claude Code (e para quem programa) neste repositório.
 
 **Doce Lia** é o sistema de uma loja fictícia de doces artesanais: site com cardápio, encomenda gravada no banco, conta do cliente, área da Dona Lia (só equipe) e admin. Projeto didático da UC3 (Programador Web, Senac): código claro, em português, no padrão de mercado.
 
-Pilha: Python 3.12 a 3.14 · Django 5.2.19 · SQLite (`db.sqlite3`) · Pillow · CSS próprio sem framework (Design System em `static/css/`) · JavaScript só no toast (`static/js/toast.js`) e nas máscaras dos formulários (`static/js/mascaras.js`).
+Pilha: Python 3.12 a 3.14 · Django 5.2.19 · SQLite (`db.sqlite3`) · Pillow · python-dotenv (`.env`, ignorado no Git) · CSS próprio sem framework (Design System em `static/css/`) · JavaScript no toast (`static/js/toast.js`), no carrinho (`static/js/carrinho.js`) e nas máscaras dos formulários (`static/js/mascaras.js`).
 
 ## Comandos
 
@@ -59,7 +59,7 @@ cardapio/     Produto (models.py), Categoria (choices.py), página e JSON (views
   signals.py    apaga do disco a imagem trocada ou do produto apagado; limpar_imagens_orfas (management/commands) para as antigas
 templates/    base.html, partials/ (_navbar, _footer, _carrinho_flutuante: botão no canto superior e modal), registration/login.html, admin/base_site.html, 404.html
 static/css/   tokens.css (decisões de design) → ds.css (componentes) e toast.css → estilo.css (personalização, carrega por último); admin.css
-static/js/    toast.js · mascaras.js (telefone, cep, cpf, cnpj), os dois carregados no base.html
+static/js/    toast.js · carrinho.js · mascaras.js (telefone, cep, cpf, cnpj), carregados no base.html
 docs/         regras-de-negocio.md, adr/
 .claude/      skills/limpar-codigo-morto (script e critérios) · agents/auditor-de-codigo-morto.md
 ```
@@ -109,7 +109,7 @@ View, regra ou formulário novo vem com teste em `<app>/tests.py` (`django.test.
 Teste, exemplo, fixture e banco de desenvolvimento usam dados inventados: "Cliente Teste", telefone de zeros, "Rua Exemplo, 100". Nunca nome, telefone, endereço ou foto de pessoa real. `db.sqlite3`, `media/` e `.venv/` não vão para o git nem para zip de entrega.
 
 ### Segredo fora do código
-Senha, token e chave nunca no código, no git ou em mensagem. A `SECRET_KEY` e o `DEBUG = True` do `settings.py` são de desenvolvimento; publicar exige mover os dois para variável de ambiente.
+Senha, token e chave nunca no código, no git ou em mensagem. O `settings.py` carrega o `.env` local com `python-dotenv`; o `.env` real é ignorado pelo Git e `.env.example` não contém segredos. Sem configuração, o projeto usa apenas valores de desenvolvimento. Publicar exige `SECRET_KEY`, `DEBUG=False` e `ALLOWED_HOSTS` configurados no ambiente.
 
 ### Dependência com versão fixa
 Pacote novo só se a biblioteca padrão e o Django não resolvem. Antes: pesquise a versão estável atual, fixe com `==` no `requirements.txt` e confira vulnerabilidade (`pip-audit`).

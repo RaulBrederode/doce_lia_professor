@@ -40,6 +40,27 @@ class Carrinho:
         linha["qtd"] = min(linha["qtd"] + quantidade, QUANTIDADE_MAXIMA)
         self.sessao[CHAVE_DA_SESSAO] = self.linhas  # reatribui: assim o Django percebe que a sessão mudou
 
+    def definir_quantidade(self, produto_id, quantidade):
+        if not 1 <= quantidade <= QUANTIDADE_MAXIMA:
+            return False
+        linha = self.linha_do(produto_id)
+        if linha is None:
+            return False
+        linha["qtd"] = quantidade
+        self.sessao[CHAVE_DA_SESSAO] = self.linhas
+        return True
+
+    def remover(self, produto_id):
+        linha = self.linha_do(produto_id)
+        if linha is None:
+            return False
+        self.linhas.remove(linha)
+        if self.linhas:
+            self.sessao[CHAVE_DA_SESSAO] = self.linhas
+        else:
+            self.esvaziar()
+        return True
+
     def itens(self):
         """Cada linha vira um ItemEncomenda, ainda sem gravar. Produto apagado, em falta ou de festa fica de fora."""
         produtos = Produto.objects.in_bulk([linha["produto"] for linha in self.linhas])  # uma consulta só

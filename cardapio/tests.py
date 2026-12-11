@@ -7,6 +7,7 @@ from decimal import Decimal
 from io import StringIO
 
 from django.contrib.auth import get_user_model
+from django.contrib.staticfiles import finders
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
@@ -32,6 +33,12 @@ class CardapioTest(TestCase):
         resposta = self.client.get(reverse("cardapio"), {"categoria": Categoria.POTE})
         self.assertEqual([p.nome for p in resposta.context["produtos"]], ["Brigadeiro de pote"])
         self.assertEqual(resposta.context["categoria"], Categoria.POTE)
+
+    def test_categoria_doces_tem_ilustracao_padrao(self):
+        Produto.objects.create(nome="Brigadeiro", categoria=Categoria.DOCES, preco=Decimal("3.00"))
+        resposta = self.client.get(reverse("cardapio"), {"categoria": Categoria.DOCES})
+        self.assertContains(resposta, "img/doces.svg")
+        self.assertIsNotNone(finders.find("img/doces.svg"))
 
     def test_json_traz_todos_os_produtos(self):
         dados = self.client.get(reverse("api_todos_produtos")).json()

@@ -14,7 +14,7 @@
         <a class="btn btn--secundario" href="{% url 'encomenda' %}">Fazer uma encomenda</a>
       </p>
     </div>
-    <img src="{% static 'img/festa.svg' %}" alt="Ilustração de um bolo de festa">
+    <img src="{% static 'img/festa.svg' %}?v=20261211" alt="Ilustração de um bolo de festa">
   </div>
 </section>
 
@@ -25,7 +25,7 @@
       {% for produto in destaques %}
         <article class="cartao">
           <div class="cartao__img">
-            {% if produto.imagem %}<img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">{% else %}<img src="{% static produto.ilustracao %}" alt="">{% endif %}
+            {% if produto.imagem %}<img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">{% else %}<img src="{% static produto.ilustracao %}?v=20261211" alt="">{% endif %}
           </div>
           <h3>{{ produto.nome }}</h3>
           <p class="preco">{{ produto.preco_formatado }} <small>/ {{ produto.unidade }}</small></p>

@@ -10,24 +10,53 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 from django.contrib.messages import constants as messages
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+load_dotenv(BASE_DIR / ".env")
+
+
+def env_bool(nome, padrao):
+    valor = os.environ.get(nome)
+    if valor is None:
+        return padrao
+    valor = valor.strip().lower()
+    if valor in {"1", "true", "yes", "on"}:
+        return True
+    if valor in {"0", "false", "no", "off"}:
+        return False
+    raise ImproperlyConfigured(f"{nome} deve ser true ou false.")
+
+
+def env_lista(nome):
+    return [valor.strip() for valor in os.environ.get(nome, "").split(",") if valor.strip()]
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-i^ih$su0zj6p$u9-#2askao#$8wy5nsf0wwa0)ybn&*py10d*_"
+DEBUG = env_bool("DEBUG", True)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+SECRET_KEY = os.environ.get("SECRET_KEY", "").strip()
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = "django-insecure-local-development-only"
+    else:
+        raise ImproperlyConfigured("Defina SECRET_KEY no ambiente quando DEBUG=False.")
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env_lista("ALLOWED_HOSTS")
+if not ALLOWED_HOSTS and DEBUG:
+    ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+elif not ALLOWED_HOSTS:
+    raise ImproperlyConfigured("Defina ALLOWED_HOSTS no ambiente quando DEBUG=False.")
+
+CSRF_TRUSTED_ORIGINS = env_lista("CSRF_TRUSTED_ORIGINS")
 
 
 # Application definition

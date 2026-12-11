@@ -1,0 +1,29 @@
+<div class="modal__topo">
+  <h2 id="carrinho-modal-titulo">Seu carrinho</h2>
+  <button type="button" class="modal__fechar" popovertarget="carrinho-modal" popovertargetaction="hide" aria-label="Fechar o carrinho">&times;</button>
+</div>
+{% if item_adicionado %}
+  <p class="alerta alerta--sucesso" role="status">{{ item_adicionado.quantidade }} × {{ item_adicionado.nome }} adicionado ao carrinho.</p>
+{% endif %}
+{% if carrinho_itens %}
+  <ul class="modal__lista">
+    {% for item in carrinho_itens %}
+      <li>
+        <span><strong>{{ item.produto.nome }}</strong><br>
+          <small class="suave">{{ item.quantidade }} × {{ item.produto.preco_formatado }}</small></span>
+        <span>R$ {{ item.subtotal|floatformat:2 }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+  <p class="modal__soma"><span>Soma dos itens</span><span class="preco">R$ {{ carrinho_soma|floatformat:2 }}</span></p>
+  <p class="suave"><small>A taxa de entrega entra ao finalizar, conforme a zona.</small></p>
+  <div class="modal__acoes">
+    <button type="button" class="btn btn--secundario" popovertarget="carrinho-modal" popovertargetaction="hide">Continuar comprando</button>
+    <a class="btn" href="{% url 'carrinho' %}">Finalizar compra</a>
+  </div>
+{% else %}
+  <p>O carrinho está vazio.</p>
+  <div class="modal__acoes">
+    <a class="btn" href="{% url 'cardapio' %}">Escolher no cardápio</a>
+  </div>
+{% endif %}

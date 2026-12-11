@@ -1,5 +1,9 @@
 # Ambiente virtual: cada um cria o seu (py -3.14 -m venv .venv)
 .venv/
+# Segredos locais; o arquivo de exemplo pode ser versionado.
+.env
+.env.*
+!.env.example
 # Arquivos que o Python gera sozinho
 __pycache__/
 *.pyc

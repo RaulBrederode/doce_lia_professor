@@ -1,12 +1,7 @@
 /* Ajuda: ninguém */
-/* estilo.css · o toque da sua agência
+/* estilo.css · complementos específicos das páginas
    O Design System (ds.css) carrega primeiro; este arquivo vem depois e pode sobrescrever.
-   Cole aqui o CSS da sua página da UC2, ou mude as cores do :root para as da sua agência. Exemplo:
-
-:root {
-  --cor-principal: #5B2A86;
-  --cor-destaque: #FFB703;
-}
+   As cores e as decisões compartilhadas ficam em tokens.css.
 */
 
 /* Encontro 17 · espaço das mensagens (sucesso e erro) que aparecem no topo da página */
@@ -16,8 +11,9 @@
 /* Encontro 18 · o {{ form.as_p }} escreve cada campo num <p>, sem a classe .campo do ds.css */
 .form p { margin-bottom: var(--esp-4); }
 .form p > label { display: block; font-weight: 700; margin-bottom: var(--esp-1); }
-.form p > input:not([type="checkbox"]), .form p > select { width: 100%; padding: var(--esp-3); border: 2px solid var(--cor-borda);
-  border-radius: calc(var(--raio) - 4px); font: inherit; background: var(--cor-superficie); color: var(--cor-texto); }
+.form p > input:not([type="checkbox"]), .form p > select { width: 100%; min-height: 44px; padding: var(--esp-3); border: 2px solid var(--cor-borda);
+  border-radius: var(--raio-campo); font: inherit; background: var(--cor-superficie); color: var(--cor-texto); }
+.form p > input:not([type="checkbox"]):focus, .form p > select:focus { outline: 3px solid var(--cor-lavanda); border-color: var(--cor-principal); }
 .form p > input[type="checkbox"] + .helptext, .form .helptext { display: block; font-size: var(--texto-p); color: var(--cor-texto-suave); }
 .form p:has(> input[type="checkbox"]) > label { display: inline; margin-right: var(--esp-2); }
 
@@ -32,6 +28,11 @@
 /* Encontro 20 · botão Adicionar ao carrinho no cartão do cardápio e espaço do Esvaziar na página do carrinho */
 .cartao__carrinho { display: flex; align-items: flex-end; gap: var(--esp-2); flex-wrap: wrap; margin-top: var(--esp-3); }
 .cartao__carrinho label { display: flex; flex-direction: column; gap: var(--esp-1); font-weight: 700; font-size: var(--texto-p); }
-.cartao__carrinho input { width: 5.5em; padding: var(--esp-2); border: 2px solid var(--cor-borda); border-radius: calc(var(--raio) - 4px);
+.cartao__carrinho input { width: 5.5em; min-height: 44px; padding: var(--esp-2); border: 2px solid var(--cor-borda); border-radius: var(--raio-campo);
   font: inherit; background: var(--cor-superficie); color: var(--cor-texto); }
 .carrinho__esvaziar { margin-bottom: var(--esp-6); }
+.carrinho__item-form { display: flex; align-items: flex-end; gap: var(--esp-2); flex-wrap: wrap; }
+.carrinho__item-form label { display: flex; flex-direction: column; gap: var(--esp-1); font-size: var(--texto-p); }
+.carrinho__item-form input { width: 5em; min-height: 44px; padding: var(--esp-2); border: 2px solid var(--cor-borda); border-radius: var(--raio-campo);
+  font: inherit; background: var(--cor-superficie); color: var(--cor-texto); }
+.carrinho__item-form .btn { padding: var(--esp-2) var(--esp-3); }

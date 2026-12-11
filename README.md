@@ -41,9 +41,12 @@ py -3.14 -m venv .venv
 .venv\Scripts\activate.bat
 python --version
 pip install -r requirements.txt
+copy .env.example .env
 ```
 
 Troque o `3.14` pela versão que apareceu no `py -0p`. No VS Code: `Ctrl+Shift+P` › **Python: Select Interpreter** › o que termina em `.venv\Scripts\python.exe`.
+
+O `.env` é local e não deve ser enviado ao Git. Para produção, defina `DEBUG=False`, gere uma `SECRET_KEY` exclusiva com `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`, informe os domínios em `ALLOWED_HOSTS` e as origens HTTPS em `CSRF_TRUSTED_ORIGINS`.
 
 ## 4. Confira se tudo funciona
 
@@ -94,8 +97,9 @@ As encomendas e os produtos voltam; o superusuário é criado de novo. O `db.sql
 | `/cardapio/` | Cardápio | cardapio | Um cartão por produto (`{% for %}`) e filtro por categoria (`?categoria=pote`, `?categoria=todos`); com o aceite dos cookies, abre na última categoria vista |
 | `/encomenda/` | Encomenda | loja | Formulário (`EncomendaForm` e `ItemForm`) que confere as regras e grava a encomenda no banco |
 | `/encomenda/<id>/ok/` | Confirmação | loja | Número, itens, taxa e total da encomenda gravada. Só abre para a equipe, o dono da conta ou quem fez a encomenda neste navegador; para o resto, 404 (`loja/acesso.py`) |
-| `/carrinho/` | Carrinho | loja | Itens guardados na sessão (`loja/carrinho.py`), soma e o formulário que finaliza: confere a data de cada item e grava a encomenda numa transação. Nas outras páginas, o botão flutuante do canto superior abre o carrinho num modal, com Finalizar compra apontando para cá |
-| `/carrinho/adicionar/<id>/` | (sem página) | loja | Só POST: botão Adicionar ao carrinho do cardápio; bolo de festa vai para `/encomenda/` |
+| `/carrinho/` | Carrinho | loja | Itens guardados na sessão (`loja/carrinho.py`), soma, controles para atualizar ou remover cada item e formulário de finalização |
+| `/carrinho/adicionar/<id>/` | (sem página) | loja | Só POST: o cardápio adiciona o produto por AJAX e abre o modal sem sair da página; sem JavaScript, volta ao cardápio. Bolo de festa vai para `/encomenda/` |
+| `/carrinho/item/<id>/` | (sem página) | loja | Só POST: atualiza a quantidade ou remove um item específico do carrinho |
 | `/carrinho/esvaziar/` | (sem página) | loja | Só POST: esvazia o carrinho da sessão |
 | `/sobre/` | Sobre | loja | A história da Doce Lia (fictícia) |
 | `/cookies/` | (sem página) | loja | Só POST: recebe Aceitar ou Recusar do aviso de cookies (`ResponderCookiesView`), grava `aviso_cookies` e volta para a página de origem; Recusar apaga as preferências (`loja/cookies.py`) |
@@ -165,7 +169,7 @@ doce-lia-sistema/
 │   └── admin/base_site.html
 └── static/
     ├── css/tokens.css · ds.css · toast.css · estilo.css · admin.css
-    ├── js/toast.js · mascaras.js
+    ├── js/toast.js · carrinho.js · mascaras.js
     └── img/logo.svg · pote.svg · festa.svg · sao_joao.svg
 ```
 

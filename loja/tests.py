@@ -270,7 +270,7 @@ class CarrinhoTest(TestCase):
             "nome": "Cliente Teste", "telefone": "00000000000", "data_entrega": data.isoformat(), "forma": Forma.RETIRADA})
 
     def test_mesmo_produto_soma_na_mesma_linha(self):
-        self.assertRedirects(self.adicionar(self.pote, 4), reverse("carrinho"))
+        self.assertRedirects(self.adicionar(self.pote, 4), reverse("cardapio"))
         self.adicionar(self.pote, 2)
         self.assertEqual(self.sessao(), [{"produto": self.pote.id, "qtd": 6}])  # só id e quantidade, nunca o objeto
 
@@ -281,6 +281,41 @@ class CarrinhoTest(TestCase):
         self.assertEqual([(i.produto.nome, i.quantidade) for i in pagina.context["itens"]], [("Bolo de pote", 6), ("Canjica", 3)])
         self.assertEqual(pagina.context["soma"], Decimal("78.00"))  # R$ 54,00 + R$ 24,00
         self.assertContains(pagina, "R$ 78,00")
+        self.assertContains(pagina, "Atualizar")
+        self.assertContains(pagina, "Remover")
+
+    def test_quantidade_de_um_item_pode_ser_atualizada(self):
+        self.adicionar(self.pote, 3)
+        resposta = self.client.post(reverse("carrinho_item", args=[self.pote.id]), {
+            "acao": "atualizar", "quantidade": "5",
+        })
+        self.assertRedirects(resposta, reverse("carrinho"))
+        self.assertEqual(self.sessao(), [{"produto": self.pote.id, "qtd": 5}])
+        self.assertContains(self.client.get(reverse("carrinho")), "R$ 45,00")
+
+    def test_item_pode_ser_removido_sem_esvaziar_o_resto(self):
+        self.adicionar(self.pote, 2)
+        self.adicionar(self.canjica, 1)
+        resposta = self.client.post(reverse("carrinho_item", args=[self.pote.id]), {"acao": "remover"})
+        self.assertRedirects(resposta, reverse("carrinho"))
+        self.assertEqual(self.sessao(), [{"produto": self.canjica.id, "qtd": 1}])
+
+    def test_remover_ultima_linha_esvazia_a_sessao(self):
+        self.adicionar(self.pote, 2)
+        self.client.post(reverse("carrinho_item", args=[self.pote.id]), {"acao": "remover"})
+        self.assertEqual(self.sessao(), [])
+
+    def test_quantidade_invalida_nao_altera_o_item(self):
+        self.adicionar(self.pote, 4)
+        resposta = self.client.post(reverse("carrinho_item", args=[self.pote.id]), {
+            "acao": "atualizar", "quantidade": "0",
+        })
+        self.assertRedirects(resposta, reverse("carrinho"))
+        self.assertEqual(self.sessao(), [{"produto": self.pote.id, "qtd": 4}])
+        self.assertIn(("erro", "Quantidade inválida: use um número entre 1 e 50."), mensagens(resposta))
+
+    def test_atualizar_item_so_aceita_post(self):
+        self.assertEqual(self.client.get(reverse("carrinho_item", args=[self.pote.id])).status_code, 405)
 
     def test_quantidade_acima_de_50_fica_em_50_e_texto_nao_muda_nada(self):
         self.adicionar(self.pote, 80)
@@ -370,9 +405,30 @@ class CarrinhoFlutuanteTest(TestCase):
         self.assertNotContains(pagina, "Finalizar compra")
         self.assertContains(pagina, "O carrinho está vazio.")
 
-    def test_pagina_do_carrinho_nao_repete_o_botao(self):
-        self.adicionar(self.pote, 1)
-        self.assertNotContains(self.client.get(reverse("carrinho")), 'popovertarget="carrinho-modal"')
+    def test_adicionar_retorna_modal_atualizado_sem_redirecionar(self):
+        resposta = self.client.post(
+            reverse("carrinho_adicionar", args=[self.pote.id]),
+            {"quantidade": 1},
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(resposta.status_code, 200)
+        dados = resposta.json()
+        self.assertEqual(dados["quantidade"], 1)
+        self.assertIn("1 × Bolo de pote adicionado ao carrinho.", dados["modal_html"])
+        self.assertIn("R$ 9,00", dados["modal_html"])
+
+    def test_adicionar_sem_javascript_volta_ao_cardapio(self):
+        resposta = self.client.post(reverse("carrinho_adicionar", args=[self.pote.id]), {"quantidade": 1})
+        self.assertRedirects(resposta, reverse("cardapio"))
+
+    def test_adicionar_ajax_invalido_devolve_erro(self):
+        resposta = self.client.post(
+            reverse("carrinho_adicionar", args=[self.pote.id]),
+            {"quantidade": 0},
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(resposta.status_code, 400)
+        self.assertIn("Quantidade inválida", resposta.json()["erro"])
 
 
 class StatusRegraTest(TestCase):

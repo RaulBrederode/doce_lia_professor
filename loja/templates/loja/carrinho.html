@@ -9,12 +9,22 @@
     <h1>Carrinho</h1>
     {% if itens %}
       <table class="tabela">
-        <tr><th>Produto</th><th>Qtd</th><th>Subtotal</th></tr>
-        {% for item in itens %}
+        <tr><th>Produto</th><th>Qtd</th><th>Subtotal</th><th>Ações</th></tr>
+        {% for linha in linhas %}
           <tr>
-            <td>{{ item.produto.nome }}</td>
-            <td>{{ item.quantidade }}</td>
-            <td>R$ {{ item.subtotal|floatformat:2 }}</td>
+            <td>{{ linha.item.produto.nome }}</td>
+            <td>{{ linha.item.quantidade }}</td>
+            <td>R$ {{ linha.item.subtotal|floatformat:2 }}</td>
+            <td>
+              <form method="post" action="{% url 'carrinho_item' linha.item.produto_id %}" class="carrinho__item-form">
+                {% csrf_token %}
+                <label>Quantidade de {{ linha.item.produto.nome }} {{ linha.form_quantidade.quantidade }}</label>
+                <button type="submit" class="btn btn--secundario" name="acao" value="atualizar"
+                        aria-label="Atualizar quantidade de {{ linha.item.produto.nome }}">Atualizar</button>
+                <button type="submit" class="btn btn--secundario" name="acao" value="remover" formnovalidate
+                        aria-label="Remover {{ linha.item.produto.nome }} do carrinho">Remover</button>
+              </form>
+            </td>
           </tr>
         {% endfor %}
       </table>

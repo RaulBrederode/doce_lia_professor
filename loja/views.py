@@ -1,8 +1,9 @@
 # Ajuda: guia do professor E21
 """Views da loja, todas baseadas em classe (CBV): cada página escolhe a classe genérica do Django que já faz o trabalho."""
 from django.contrib import messages
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -13,7 +14,7 @@ from cardapio.models import Produto
 from contas.mixins import SoEquipeMixin
 
 from .acesso import guardar_na_sessao, pode_ver_encomenda
-from .carrinho import Carrinho, cabe_no_carrinho, soma_dos_itens
+from .carrinho import Carrinho, cabe_no_carrinho, quantidade_dos_itens, soma_dos_itens
 from .conferir import data_aceita, data_aceita_para_itens
 from .cookies import (COOKIE_AVISO, VALIDADE_AVISO, apagar_preferencias, encomenda_lembrada, item_lembrado,
                       lembrar_encomenda, lembrar_item)
@@ -82,7 +83,16 @@ class CarrinhoView(TemplateView):
     template_name = "loja/carrinho.html"
 
     def contexto(self, itens, form):
-        return {"itens": itens, "soma": soma_dos_itens(itens), "form": form}
+        linhas = [
+            {
+                "item": item,
+                "form_quantidade": AdicionarAoCarrinhoForm(
+                    initial={"quantidade": item.quantidade}, auto_id=False
+                ),
+            }
+            for item in itens
+        ]
+        return {"itens": itens, "linhas": linhas, "soma": soma_dos_itens(itens), "form": form}
 
     def get(self, request, *args, **kwargs):
         itens = Carrinho(request).itens()
@@ -114,17 +124,49 @@ class CarrinhoAdicionarView(View):
     http_method_names = ["post"]
 
     def post(self, request, id, *args, **kwargs):
-        produto = get_object_or_404(Produto, id=id, disponivel=True)
+        quer_json = "application/json" in request.headers.get("Accept", "")
+        try:
+            produto = get_object_or_404(Produto, id=id, disponivel=True)
+        except Http404:
+            if quer_json:
+                return JsonResponse({"erro": "Esse produto não está disponível."}, status=404)
+            raise
         if not cabe_no_carrinho(produto):
-            messages.info(request, f"{produto.nome} precisa do tamanho: faça a encomenda por aqui.")
+            aviso = f"{produto.nome} precisa do tamanho: faça a encomenda por aqui."
+            if quer_json:
+                return JsonResponse({"erro": aviso}, status=400)
+            messages.info(request, aviso)
             return redirect("encomenda")
         form = AdicionarAoCarrinhoForm(request.POST)
         if not form.is_valid():
-            messages.error(request, "Quantidade inválida: use um número a partir de 1.")
+            erro = "Quantidade inválida: use um número a partir de 1."
+            if quer_json:
+                return JsonResponse({"erro": erro}, status=400)
+            messages.error(request, erro)
             return redirect("cardapio")
-        Carrinho(request).somar(produto, form.cleaned_data["quantidade"])
+
+        carrinho = Carrinho(request)
+        carrinho.somar(produto, form.cleaned_data["quantidade"])
+        if quer_json:
+            itens = carrinho.itens()
+            contexto = {
+                "carrinho_itens": itens,
+                "carrinho_soma": soma_dos_itens(itens),
+                "carrinho_quantidade": quantidade_dos_itens(itens),
+                "item_adicionado": {
+                    "nome": produto.nome,
+                    "quantidade": form.cleaned_data["quantidade"],
+                },
+            }
+            return JsonResponse({
+                "quantidade": contexto["carrinho_quantidade"],
+                "modal_html": render_to_string(
+                    "partials/_carrinho_modal_conteudo.html", contexto, request=request
+                ),
+            })
+
         messages.success(request, f"{produto.nome} entrou no carrinho.")
-        return redirect("carrinho")
+        return redirect("cardapio")
 
 
 class CarrinhoEsvaziarView(View):
@@ -135,6 +177,38 @@ class CarrinhoEsvaziarView(View):
     def post(self, request, *args, **kwargs):
         Carrinho(request).esvaziar()
         messages.info(request, "O carrinho foi esvaziado.")
+        return redirect("carrinho")
+
+
+class CarrinhoItemView(View):
+    """Atualiza a quantidade ou remove uma linha do carrinho. Só POST."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, id, *args, **kwargs):
+        carrinho = Carrinho(request)
+        item = next((item for item in carrinho.itens() if item.produto_id == id), None)
+        if item is None:
+            messages.error(request, "Esse produto não está disponível no seu carrinho.")
+            return redirect("carrinho")
+
+        acao = request.POST.get("acao")
+        if acao == "remover":
+            if not carrinho.remover(id):
+                messages.error(request, "Esse produto não está disponível no seu carrinho.")
+                return redirect("carrinho")
+            messages.success(request, f"{item.produto.nome} foi removido do carrinho.")
+        elif acao == "atualizar":
+            form = AdicionarAoCarrinhoForm(request.POST)
+            if not form.is_valid():
+                messages.error(request, "Quantidade inválida: use um número entre 1 e 50.")
+                return redirect("carrinho")
+            if not carrinho.definir_quantidade(id, form.cleaned_data["quantidade"]):
+                messages.error(request, "Não foi possível atualizar esse item do carrinho.")
+                return redirect("carrinho")
+            messages.success(request, f"Quantidade de {item.produto.nome} atualizada.")
+        else:
+            messages.error(request, "Ação inválida para o item do carrinho.")
         return redirect("carrinho")
 
 

@@ -7,15 +7,17 @@
 <section class="secao">
   <div class="container pilha">
     <h1>Design System da Doce Lia</h1>
-    <p class="suave">Tudo o que o site usa mora em <code>static/css/ds.css</code>. Mude uma variável do <code>:root</code> e todas as páginas mudam juntas.</p>
+    <p class="suave">As cores, a tipografia e as formas seguem o Design System Dona Lia e são compartilhadas por todas as páginas.</p>
 
     <h2>Cores</h2>
     <div class="amostra">
-      <div class="cor"><span style="background:var(--cor-principal)"></span><p><b>--cor-principal</b><br>#8B3A62</p></div>
-      <div class="cor"><span style="background:var(--cor-destaque)"></span><p><b>--cor-destaque</b><br>#F4A259</p></div>
-      <div class="cor"><span style="background:var(--cor-fundo)"></span><p><b>--cor-fundo</b><br>#FFF8F0</p></div>
-      <div class="cor"><span style="background:var(--cor-texto)"></span><p><b>--cor-texto</b><br>#3B2F2F</p></div>
-      <div class="cor"><span style="background:var(--cor-sucesso)"></span><p><b>--cor-sucesso</b><br>#2E7D4F</p></div>
+      <div class="cor"><span style="background:var(--lia-lilas)"></span><p><b>Lilás Lia</b><br>#7B4DB5</p></div>
+      <div class="cor"><span style="background:var(--lia-lilas-escuro)"></span><p><b>Lilás Escuro</b><br>#5B3590</p></div>
+      <div class="cor"><span style="background:var(--lia-lavanda)"></span><p><b>Lavanda Cobertura</b><br>#CDB8EC</p></div>
+      <div class="cor"><span style="background:var(--lia-creme)"></span><p><b>Creme</b><br>#FFF7EE</p></div>
+      <div class="cor"><span style="background:var(--lia-cacau)"></span><p><b>Cacau</b><br>#4A2C2A</p></div>
+      <div class="cor"><span style="background:var(--lia-ouro)"></span><p><b>Ouro Confeito</b><br>#F2C14E</p></div>
+      <div class="cor"><span style="background:var(--lia-pedido)"></span><p><b>Verde Pedido</b><br>#047857</p></div>
       <div class="cor"><span style="background:var(--cor-erro)"></span><p><b>--cor-erro</b><br>#B3261E</p></div>
     </div>
 
@@ -32,7 +34,8 @@
     <p>
       <a class="btn" href="#">.btn</a>
       <a class="btn btn--secundario" href="#">.btn--secundario</a>
-      <a class="btn btn--destaque" href="#">.btn--destaque</a>
+      <button class="btn btn--destaque" type="button">Destaque</button>
+      <button class="btn btn--pedido" type="button">Enviar pelo WhatsApp</button>
     </p>
 
     <h2>Selos e alertas</h2>
@@ -94,7 +97,7 @@
     <table class="tabela"><thead><tr><th>coluna</th><th>coluna</th></tr></thead><tbody><tr><td>.tabela</td><td>valor</td></tr></tbody></table>
 
     <h2>Espaços</h2>
-    <p class="suave">--esp-1 4px · --esp-2 8px · --esp-3 12px · --esp-4 16px · --esp-6 24px · --esp-8 32px · --esp-12 48px · --raio 14px</p>
+    <p class="suave">--esp-1 4px · --esp-2 8px · --esp-3 12px · --esp-4 16px · --esp-6 24px · --esp-8 32px · --esp-12 48px · campos 8px · botões 12px · cartões 16px</p>
   </div>
 </section>
 {% endblock %}
