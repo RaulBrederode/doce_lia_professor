@@ -1,129 +1,132 @@
-Versão 1.1 · Loja online
+Versão 2.0 · Estilo padaria
 
 # Design system da Dona Lia
 
-Regras de logo, cor, tipografia e componentes extraídas do site de doces e salgados e da logo do cupcake. Serve de referência para qualquer tela, embalagem ou post novo.
+feito à mão, assado no dia
 
-## Logo
+Uma segunda direção visual, inspirada em vitrines de padaria: verde sálvia, pêssego e creme, bordas de papel ondulado e confeitos em forma de florzinha. A versão lilás (1.1) continua valendo como a outra opção.
 
-O cupcake é o símbolo. O selo completo é a versão principal.
+Dona Lia
 
-**Selo principal.** Fundos claros, embalagens e perfil.
+## Linguagem visual
 
-**Símbolo.** Ícone de aba, botões e carimbo pequeno.
+Três ideias que se repetem em toda tela.
 
-**Invertida em lilás.** Faixas, sacolas e banners.
+**Ondas, não linhas** Seções se separam por bordas onduladas de papel, nunca por uma linha reta.
 
-**Invertida em cacau.** Fundos escuros e papel kraft.
+**Pastéis quentes** Sálvia e pêssego ocupam as faixas grandes. O terracota fica só nos botões e preços.
 
-**Área livre** Deixe ao redor da logo o espaço da altura da cereja.
+**Toque de mão** Uma frase curta em letra manuscrita por tela, como um recado na vitrine. Mais que isso cansa.
 
-**Tamanho mínimo** Selo: 96 px (ou 25 mm). Símbolo: 32 px.
+**Confeitos** Florzinhas pequenas e espalhadas nas faixas de topo. Nunca sobre texto.
 
-**Não faça** Esticar, girar, trocar as cores da cobertura ou pôr sobre foto sem fundo sólido.
+Ondas
+
+Onda suave entre seções comuns. Borda rasgada, mais irregular, só no topo da página (hero) e na faixa de chamada final.
+
+Florzinhas
+
+Tamanhos de 20 a 40 px, até cinco por faixa, cores sempre da paleta.
 
 ## Cores
 
-Suave e doce, com o cacau para dar peso ao texto.
+Padaria de manhã: sálvia, pêssego e creme, com terracota de forno.
 
-Lilás Lia Cor principal. Botões, preços grandes, destaques.
+Sálvia Faixa de topo e fundos grandes.
 
-Lilás Escuro Hover, links e texto lilás pequeno.
+Folha Menu, rodapé, faixas escuras e links de apoio.
 
-Lavanda Cobertura Ilustração e fundos suaves. Nunca para texto.
+Folha Escura Texto sobre a sálvia e hover verde.
 
-Creme Fundo das páginas.
+Creme Massa Fundo das páginas.
 
-Cacau Texto principal e contornos.
+Pêssego Faixas de destaque e topo dos cartões.
 
-Ouro Confeito Só detalhe: confeitos e estrelinhas.
+Terracota Botão principal, preços e links.
 
-Verde Pedido Só o botão de enviar pelo WhatsApp.
+Coral Só decoração: cereja, florzinhas, ícones grandes.
 
-Branco Cartões e campos de texto.
+Manteiga Selos, confeitos e destaques pequenos.
+
+Café Texto principal.
 
 Contraste dos pares de uso (calculado)
 
 | Par | Amostra | Razão | Uso permitido |
 | --- | --- | --- | --- |
-| Cacau sobre Creme | Aa | 11,7:1 | Texto de qualquer tamanho |
-| Lilás Escuro sobre Creme | Aa | 8,4:1 | Texto de qualquer tamanho |
-| Lilás Lia sobre Creme | Aa | 5,5:1 | Texto de qualquer tamanho |
-| Branco sobre Lilás Lia | Aa | 5,9:1 | Texto de qualquer tamanho |
-| Branco sobre Lilás Escuro | Aa | 8,9:1 | Texto de qualquer tamanho |
-| Branco sobre Verde Pedido | Aa | 5,5:1 | Texto de qualquer tamanho |
-| Cacau sobre Lavanda Cobertura | Aa | 6,9:1 | Texto de qualquer tamanho |
-| Creme sobre Cacau | Aa | 11,7:1 | Texto de qualquer tamanho |
+| Café sobre Creme Massa | Aa | 10,8:1 | Texto de qualquer tamanho |
+| Café sobre Sálvia | Aa | 5,9:1 | Texto de qualquer tamanho |
+| Folha Escura sobre Sálvia | Aa | 4,9:1 | Texto de qualquer tamanho |
+| Café sobre Pêssego | Aa | 7,5:1 | Texto de qualquer tamanho |
+| Terracota sobre Creme Massa | Aa | 4,7:1 | Texto de qualquer tamanho |
+| Branco sobre Terracota | Aa | 5,2:1 | Texto de qualquer tamanho |
+| Creme Massa sobre Folha | Aa | 6,8:1 | Texto de qualquer tamanho |
+| Terracota sobre Pêssego | Aa | 3,3:1 | Só texto grande e ícones |
+| Branco sobre Coral | Aa | 2,7:1 | Só decoração, nunca texto |
+| Coral sobre Creme Massa | Aa | 2,5:1 | Só decoração, nunca texto |
 
-Texto pequeno precisa de 4,5:1. Texto grande (a partir de 24 px, ou 19 px em negrito) precisa de 3:1. Nesta paleta o Lilás Lia passa em texto pequeno sobre o creme e também com texto branco por cima, então serve para botões, links e preços. A Lavanda Cobertura é só para fundo e ilustração, nunca para texto. O Verde Pedido (#047857) continua sendo o único verde e substitui o #059669 que o site usava, que ficava em 3,8:1 com texto branco.
+Texto pequeno precisa de 4,5:1 e texto grande (24 px, ou 19 px em negrito) de 3:1. O terracota é o único tom quente que passa em texto pequeno sobre o creme e com texto branco por cima. O coral, o pêssego e a manteiga nunca recebem texto branco.
 
 ## Tipografia
 
-Uma serifa com personalidade para chamar, uma sem serifa redonda para ler.
+Um recado à mão, títulos redondos e texto fácil de ler.
 
-Aa **Fraunces Bold** Nome da loja, títulos de seção e nomes de produto grandes.
+Aa**Pacifico** Só o toque à mão: uma frase por tela, nunca parágrafos.
 
-Aa **Nunito 400 · 600 · 700** Textos, botões, campos, preços e legendas.
+Aa **Fraunces Bold** Títulos, nomes de produto e números de destaque.
 
-Aa **JetBrains Mono** Só em documentação técnica, como esta página. Fora do site.
+Aa **Nunito 400 · 600 · 700** Texto, botões, campos e preços.
 
-Display · 56/1,05 Doces com carinho
+Toque à mão · 44 doces do dia
 
-H1 · 36/1,15 Queridinhos da casa
+Display · 52/1,05 Fresquinho do forno
 
-H2 · 28/1,2 Salgados para festa
+H1 · 34/1,15 Queridinhos da casa
 
-H3 · 20/1,3 · Nunito 700 Bolo de pote de ninho com morango
+H2 · 26/1,2 Salgados para festa
+
+H3 · 20 · Nunito 700 Bolo de pote de ninho com morango
 
 Corpo · 16/1,55 Monte seu pedido e a gente confirma tudo pelo WhatsApp. Encomendas para festas, lanches e presentes.
 
-Pequeno · 14/1,5 Cento de mini pastéis para festas.
+Pequeno · 14 Cento de mini pastéis para festas.
 
 Rótulo · 12 · caixa alta Doces & Salgados
 
-Preços aparecem sempre como R$ 12,00, com vírgula e duas casas, e a unidade depois da barra: R$ 85,00 / cento. Use números tabulares em listas de preço.
+Preços sempre como R$ 12,00, com a unidade depois da barra: R$ 85,00 / cento.
 
-## Espaço e forma
+## Forma
 
-Base de 4 px. Cantos arredondados, sombra quase invisível.
+Tudo é arredondado, como massa crescida.
 
-Escala de espaçamento
+**Pílula** · botões, chips, menu
 
-`space-1` 4 px
+**24 a 28 px** · cartões e painéis
 
-`space-2` 8 px
+**14 px** · campos de texto
 
-`space-3` 12 px
+**Blob** · selo da marca e faixas de chamada
 
-`space-4` 16 px
-
-`space-6` 24 px
-
-`space-8` 32 px
-
-`space-12` 48 px
-
-Raios e sombra
-
-**8 px** · campos de texto
-
-**12 px** · botões
-
-**16 px** · cartões · sombra 0 1 2 a 8%
-
-**pílula** · chips e carrinho
-
-Bordas de cartão usam o lilás com 10% de opacidade sobre branco. Conteúdo de página fica em até 1024 px de largura, com 16 px de margem lateral no celular.
+Espaçamento em múltiplos de 4 px (4, 8, 12, 16, 24, 32, 48). Sombra de cartão leve: 0 2 6 a 10%. Toque mínimo de 44 px em tudo que clica.
 
 ## Componentes
 
-Os mesmos elementos que o site já usa, com tamanho mínimo de toque de 44 px.
+Os mesmos elementos do site, no estilo padaria.
+
+Menu
+
+Dona Lia
+
+- [Início](#componentes)
+- [Cardápio](#componentes)
+- [Encomenda](#componentes)
+- [Sobre](#componentes)
 
 Botões
 
-Carrinho e categorias
+Categorias e selos
 
-Carrinho 3
+Feito no dia Sem lactose
 
 Campos
 
@@ -137,7 +140,7 @@ Informe seu nome para finalizar o pedido.
 
 Cartão de produto
 
-Salgados
+espaço para a foto
 
 #### Coxinha de frango
 
@@ -145,62 +148,80 @@ Massa leve com recheio cremoso.
 
 R$ 4,50 / unidade
 
-## Voz
+Faixa de chamada
 
-Como a Dona Lia fala com quem pede.
+#### Festa chegando?
 
-**Faça** Fale como no balcão: "Monte seu pedido e a gente confirma pelo WhatsApp."
+Encomende bolos e salgados com antecedência e a gente combina tudo pelo WhatsApp.
 
-**Faça** Botões com verbo claro: Adicionar, Atualizar, Enviar pedido.
+Tela modelo
 
-**Evite** Termos de sistema, como "item inserido na sessão". Diga "adicionado ao carrinho".
+doces de família
 
-**Evite** Prometer prazo ou preço que a Dona Lia não confirmou. O pedido sempre passa por ela.
+#### Do forno da Dona Lia para a sua mesa
+
+bolo de pote
+
+#### Bolo de pote
+
+R$ 9,00 / unidade
+
+brigadeiro
+
+#### Brigadeiro gourmet
+
+R$ 2,50 / unidade
+
+**Encomendas com 3 dias de antecedência**
 
 ## Tokens
 
 Para colar no projeto Django.
 
-Tailwind (em `loja/templates/loja/base.html`)
+Variáveis CSS (`static/css/tokens.css`)
+
+```
+:root {
+  --lia-salvia: #A9BDA3;
+  --lia-folha: #3F5B4A;
+  --lia-folha-escura: #2F4A3A;
+  --lia-creme: #FBF4E4;
+  --lia-pessego: #F4C3AC;
+  --lia-terracota: #B84A33;
+  --lia-coral: #E8806A;
+  --lia-manteiga: #F3D58A;
+  --lia-cafe: #46332B;
+
+  --cor-principal: var(--lia-terracota);
+  --cor-principal-escura: #9C3B27;
+  --cor-fundo: var(--lia-creme);
+  --cor-texto: var(--lia-cafe);
+  --cor-faixa-topo: var(--lia-salvia);
+  --cor-faixa-destaque: var(--lia-pessego);
+  --cor-faixa-escura: var(--lia-folha);
+
+  --fonte-recado: "Pacifico", cursive;
+  --fonte-titulo: "Fraunces", Georgia, serif;
+  --fonte-texto: "Nunito", system-ui, sans-serif;
+
+  --raio-pilula: 999px;
+  --raio-cartao: 26px;
+  --raio-campo: 14px;
+  --sombra: 0 2px 6px rgba(70, 51, 43, 0.1);
+}
+```
+
+Tailwind (se usar o CDN)
 
 ```
 tailwind.config = { theme: { extend: {
-  fontFamily: { display: ['Fraunces', 'serif'], sans: ['Nunito', 'sans-serif'] },
+  fontFamily: { recado: ['Pacifico', 'cursive'], display: ['Fraunces', 'serif'], sans: ['Nunito', 'sans-serif'] },
   colors: {
-    lilas: '#7B4DB5',
-    lilasescuro: '#5B3590',
-    lavanda: '#CDB8EC',
-    creme: '#FFF7EE',
-    cacau: '#4A2C2A',
-    ouro: '#F2C14E',
-    pedido: '#047857'
+    salvia: '#A9BDA3', folha: '#3F5B4A', folhaescura: '#2F4A3A',
+    creme: '#FBF4E4', pessego: '#F4C3AC', terracota: '#B84A33',
+    coral: '#E8806A', manteiga: '#F3D58A', cafe: '#46332B'
   }
 } } }
 ```
 
-Variáveis CSS
-
-```
-:root {
-  --lia-lilas: #7B4DB5;
-  --lia-lilas-escuro: #5B3590;
-  --lia-lavanda: #CDB8EC;
-  --lia-creme: #FFF7EE;
-  --lia-cacau: #4A2C2A;
-  --lia-ouro: #F2C14E;
-  --lia-pedido: #047857;
-
-  --lia-fonte-titulo: "Fraunces", Georgia, serif;
-  --lia-fonte-texto: "Nunito", system-ui, sans-serif;
-
-  --lia-espaco-1: 4px;  --lia-espaco-2: 8px;  --lia-espaco-3: 12px;
-  --lia-espaco-4: 16px; --lia-espaco-6: 24px; --lia-espaco-8: 32px;
-
-  --lia-raio-campo: 8px;
-  --lia-raio-botao: 12px;
-  --lia-raio-cartao: 16px;
-  --lia-sombra-cartao: 0 1px 2px rgba(74, 44, 42, 0.08);
-}
-```
-
-Dona Lia · Doces & Salgados · Design system 1.1. O símbolo e as cores seguem a opção 1 do painel de logos; se você escolher outra, os tokens de cor continuam valendo.
+Dona Lia · Doces & Salgados · Design system 2.0, estilo padaria. Inspirado na paleta e nas formas de uma vitrine de padaria; a marca, as fotos e os textos do exemplo original não foram reproduzidos.

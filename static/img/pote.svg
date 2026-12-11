@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><title>Bolo de pote</title>
-<rect x="30" y="34" width="60" height="70" rx="10" fill="#FFFFFF" stroke="#CDB8EC" stroke-width="3"/>
-<rect x="30" y="74" width="60" height="22" fill="#4A2C2A"/><rect x="30" y="58" width="60" height="16" fill="#FFF7EE"/>
-<rect x="30" y="44" width="60" height="14" fill="#4A2C2A"/><rect x="26" y="24" width="68" height="14" rx="6" fill="#7B4DB5"/>
-<circle cx="60" cy="18" r="6" fill="#F2C14E"/></svg>
+<rect x="30" y="34" width="60" height="70" rx="10" fill="#FBF4E4" stroke="#A9BDA3" stroke-width="3"/>
+<rect x="30" y="74" width="60" height="22" fill="#46332B"/><rect x="30" y="58" width="60" height="16" fill="#F4C3AC"/>
+<rect x="30" y="44" width="60" height="14" fill="#46332B"/><rect x="26" y="24" width="68" height="14" rx="6" fill="#B84A33"/>
+<circle cx="60" cy="18" r="6" fill="#E8806A"/></svg>

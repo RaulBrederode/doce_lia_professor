@@ -2,12 +2,12 @@
    Usado pelo site (importado no ds.css) e pelo admin (base_site.html). Cores, fontes e espaços vêm do tokens.css.
    Comportamento: static/js/toast.js. Veja funcionando em /design-system/.
    Regra do sistema: toda mensagem para o usuário sai por django.contrib.messages e aparece como toast. */
-@import url("tokens.css?v=20261211");
+@import url("tokens.css?v=20261211-4");
 
 .toast-pilha { position: fixed; right: var(--esp-6); bottom: var(--esp-6); z-index: 1000; display: flex; flex-direction: column; align-items: flex-end;
   gap: var(--esp-3); width: max-content; max-width: min(400px, calc(100vw - 2 * var(--esp-4))); pointer-events: none; }
 .toast {
-  --toast-cor: var(--cor-principal);
+  --toast-cor: var(--lia-folha);
   --toast-glifo: #fff;
   position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: start; column-gap: var(--esp-3);
   width: 100%; min-width: 300px; padding: var(--esp-4) var(--esp-3) var(--esp-6) var(--esp-4);
@@ -23,7 +23,7 @@
 .toast--sucesso { --toast-cor: var(--cor-sucesso); }
 .toast--erro { --toast-cor: var(--cor-erro); }
 .toast--aviso { --toast-cor: var(--cor-destaque); --toast-glifo: var(--cor-texto); }
-.toast--info { --toast-cor: var(--cor-principal); }
+.toast--info { --toast-cor: var(--lia-folha); }
 .toast__icone { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   color: var(--toast-glifo); background: var(--toast-cor); box-shadow: 0 0 0 5px color-mix(in srgb, var(--toast-cor) 16%, transparent);
   transform: scale(0.6); transition: transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 0.12s; }
@@ -31,7 +31,7 @@
 .toast.mostrar .toast__icone { transform: scale(1); }
 .toast__corpo { min-width: 0; }
 .toast__topo { display: flex; align-items: center; gap: var(--esp-2); }
-.toast__titulo { font-family: var(--fonte-titulo); font-size: var(--texto-m); font-weight: 700; color: var(--cor-principal); line-height: 1.25; }
+.toast__titulo { font-family: var(--fonte-titulo); font-size: var(--texto-m); font-weight: 700; color: var(--cor-texto); line-height: 1.25; }
 .toast__contagem { font-size: 0.7rem; font-weight: 700; line-height: 1; padding: 3px 7px; border-radius: var(--raio-pilula);
   color: var(--toast-glifo); background: var(--toast-cor); }
 .toast__contagem[hidden] { display: none; }

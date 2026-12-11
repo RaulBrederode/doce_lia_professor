@@ -1,39 +1,40 @@
-/* tokens.css · as decisões de design da Doce Lia (cores, fontes, espaços, formas)
-   Fonte única: o site (ds.css) e o admin (admin.css) leem daqui. */
+/* tokens.css · o Design System Dona Lia 2.0 (estilo padaria) */
 
 /* ---------- 1. Tokens: as decisões de design ---------- */
 :root {
-  /* paleta Dona Lia */
-  --lia-lilas: #7B4DB5;
-  --lia-lilas-escuro: #5B3590;
-  --lia-lavanda: #CDB8EC;
-  --lia-creme: #FFF7EE;
-  --lia-cacau: #4A2C2A;
-  --lia-ouro: #F2C14E;
-  --lia-pedido: #047857;
+  --lia-salvia: #A9BDA3;
+  --lia-folha: #3F5B4A;
+  --lia-folha-escura: #2F4A3A;
+  --lia-creme: #FBF4E4;
+  --lia-pessego: #F4C3AC;
+  --lia-terracota: #B84A33;
+  --lia-coral: #E8806A;
+  --lia-manteiga: #F3D58A;
+  --lia-cafe: #46332B;
 
-  /* aliases usados pelos componentes existentes */
-  --cor-principal: var(--lia-lilas);
-  --cor-principal-escura: var(--lia-lilas-escuro);
-  --cor-destaque: var(--lia-ouro);
-  --cor-pedido: var(--lia-pedido);
-  --cor-lavanda: var(--lia-lavanda);
+  --cor-principal: var(--lia-terracota);
+  --cor-principal-escura: #9C3B27;
+  --cor-destaque: var(--lia-manteiga);
   --cor-fundo: var(--lia-creme);
   --cor-superficie: #FFFFFF;
-  --cor-texto: var(--lia-cacau);
-  --cor-texto-suave: #6B5754;
-  --cor-borda: rgba(123, 77, 181, 0.1);
-  --cor-sucesso: var(--lia-lilas-escuro);
-  --cor-erro: #B3261E;
+  --cor-texto: var(--lia-cafe);
+  --cor-texto-suave: var(--lia-folha);
+  --cor-faixa-topo: var(--lia-salvia);
+  --cor-faixa-destaque: var(--lia-pessego);
+  --cor-faixa-escura: var(--lia-folha);
+  --cor-sucesso: var(--lia-folha-escura);
+  --cor-erro: var(--lia-terracota);
+  --cor-borda: rgba(70, 51, 43, 0.1);
 
   /* tipografia */
-  --fonte-titulo: "Fraunces", Georgia, "Times New Roman", serif;
+  --fonte-recado: "Pacifico", cursive;
+  --fonte-titulo: "Fraunces", Georgia, serif;
   --fonte-texto: "Nunito", system-ui, sans-serif;
   --texto-p: 0.875rem;
   --texto-m: 1rem;
   --texto-g: 1.25rem;
-  --titulo-m: 1.75rem;
-  --titulo-g: 2.25rem;
+  --titulo-m: 1.625rem;
+  --titulo-g: 2.125rem;
 
   /* espaços (sempre múltiplos de 4px) */
   --esp-1: 4px;
@@ -45,15 +46,15 @@
   --esp-12: 48px;
 
   /* formas */
-  --raio-campo: 8px;
-  --raio-botao: 12px;
-  --raio-cartao: 16px;
-  --raio: var(--raio-cartao);
   --raio-pilula: 999px;
-  --sombra: 0 1px 2px rgba(74, 44, 42, 0.08);
-  --sombra-flutuante: 0 18px 40px -14px rgba(74, 44, 42, 0.32), 0 3px 10px rgba(74, 44, 42, 0.07);
+  --raio-campo: 14px;
+  --raio-botao: var(--raio-pilula);
+  --raio-cartao: 26px;
+  --raio: var(--raio-cartao);
+  --sombra: 0 2px 6px rgba(70, 51, 43, 0.1);
+  --sombra-flutuante: 0 18px 40px -14px rgba(70, 51, 43, 0.24), 0 3px 10px rgba(70, 51, 43, 0.08);
   --largura-max: 1024px;
-  --cor-veu: rgba(74, 44, 42, 0.45);
+  --cor-veu: rgba(70, 51, 43, 0.45);
   --tamanho-flutuante: 60px;
   --largura-modal: 440px;
 }
