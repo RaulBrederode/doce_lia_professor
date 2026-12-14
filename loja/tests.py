@@ -2,6 +2,7 @@
 """Testes da loja: páginas, encomenda (RN01, RN02, RN06), painel (RN09, RF10), login e logout. Só dados fictícios."""
 from datetime import date, timedelta
 from decimal import Decimal
+from urllib.parse import parse_qs, urlparse
 
 from django import forms
 from django.contrib.auth import get_user_model
@@ -96,6 +97,21 @@ class EncomendaTest(TestCase):
         self.client.post(reverse("encomenda"), self.dados(
             produto=self.festa.id, quantidade=1, kg="2", forma=Forma.ENTREGA, zona=Zona.ZONA_3, endereco="Rua Exemplo, 100"))
         self.assertEqual(Encomenda.objects.get().total(), Decimal("190.00"))
+
+    def test_confirmacao_gera_link_whatsapp_com_itens_data_e_total(self):
+        resposta = self.client.post(reverse("encomenda"), self.dados())
+        encomenda = Encomenda.objects.get()
+        pagina = self.client.get(reverse("encomenda_ok", args=[encomenda.id]))
+
+        self.assertContains(pagina, "Enviar pelo WhatsApp")
+        url = urlparse(encomenda.link_whatsapp())
+        texto = parse_qs(url.query)["text"][0]
+        self.assertEqual(url.netloc, "wa.me")
+        self.assertEqual(url.path, f"/{encomenda.WHATSAPP_NUMERO}")
+        self.assertIn(f"encomenda nº {encomenda.id}", texto)
+        self.assertIn("Brigadeiro de pote", texto)
+        self.assertIn(self.data.strftime("%d/%m/%Y"), texto)
+        self.assertIn("R$ 36.00", texto)
 
 
 class LoginTest(TestCase):
@@ -669,6 +685,15 @@ class MinhasEncomendasTest(TestCase):
     def test_sem_encomendas_avisa(self):
         self.client.force_login(self.cliente)
         self.assertContains(self.client.get(reverse("minhas_encomendas")), "Você ainda não tem encomendas.")
+
+    def test_mostra_botao_whatsapp_em_cada_encomenda(self):
+        primeira = self.encomenda(self.cliente)
+        segunda = self.encomenda(self.cliente)
+        self.client.force_login(self.cliente)
+        pagina = self.client.get(reverse("minhas_encomendas"))
+        self.assertContains(pagina, "Enviar pelo WhatsApp", count=2)
+        self.assertContains(pagina, primeira.link_whatsapp())
+        self.assertContains(pagina, segunda.link_whatsapp())
 
 
 class ResumoDeProducaoTest(TestCase):

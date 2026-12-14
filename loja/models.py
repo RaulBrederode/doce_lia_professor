@@ -1,5 +1,8 @@
 # Ajuda: guia do professor E21
 """Models da loja: a encomenda e os itens dela. O Produto mora no app cardapio."""
+from decimal import Decimal, ROUND_HALF_UP
+from urllib.parse import urlencode
+
 from django.conf import settings
 from django.db import models
 from django.db.models import Sum
@@ -7,11 +10,14 @@ from django.db.models import Sum
 from cardapio.choices import Categoria
 from cardapio.models import Produto
 
-from .choices import Forma, StatusEncomenda, Zona
-from .regras import preco_item, status_permitidos, taxa_entrega, total_encomenda
+from .choices import Forma, NivelFidelidade, StatusEncomenda, Zona
+from .regras import (desconto_fidelidade, nivel_fidelidade, preco_item, status_permitidos,
+                     taxa_entrega, total_encomenda)
 
 
 class Encomenda(models.Model):
+    WHATSAPP_NUMERO = "5581995127688"
+
     nome = models.CharField(max_length=100)
     telefone = models.CharField(max_length=20)
     data_entrega = models.DateField()
@@ -26,12 +32,59 @@ class Encomenda(models.Model):
     # SET_NULL: apagar a conta não apaga a encomenda da Dona Lia.
     usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                 related_name="encomendas")
+    nivel_fidelidade = models.CharField(max_length=6, choices=NivelFidelidade.choices,
+                                        default=NivelFidelidade.BRONZE)
 
     def taxa(self):
         return taxa_entrega(self.forma, self.zona)
 
     def total(self):
-        return total_encomenda(self.itens.all(), self.forma, self.zona)
+        return self.subtotal_doces() - self.desconto_doces() + self.taxa()
+
+    def subtotal_doces(self):
+        return sum((item.subtotal() for item in self.itens.all()), Decimal("0.00"))
+
+    def desconto_doces(self):
+        desconto = self.subtotal_doces() * desconto_fidelidade(self.nivel_fidelidade)
+        return desconto.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+    def gasto_fidelidade_anterior(self):
+        if self.usuario_id is None:
+            return Decimal("0.00")
+        entregues = Encomenda.objects.filter(
+            usuario_id=self.usuario_id,
+            status=StatusEncomenda.ENTREGUE,
+        ).exclude(pk=self.pk)
+        return sum(
+            (encomenda.subtotal_doces() for encomenda in entregues.prefetch_related("itens__produto")),
+            Decimal("0.00"),
+        )
+
+    def aplicar_fidelidade(self):
+        if self.usuario_id is not None:
+            self.nivel_fidelidade = nivel_fidelidade(self.gasto_fidelidade_anterior())
+            self.save(update_fields=["nivel_fidelidade"])
+
+    def texto_whatsapp(self):
+        linhas = [
+            f"Olá! Quero confirmar a encomenda nº {self.id}.",
+            f"Data: {self.data_entrega.strftime('%d/%m/%Y')}",
+            f"Forma: {self.get_forma_display()}",
+        ]
+        for item in self.itens.all():
+            descricao = item.produto.nome
+            if item.kg:
+                kg = format(item.kg, "f").rstrip("0").rstrip(".")
+                descricao = f"{descricao} ({kg} kg)"
+            if item.sabor:
+                descricao = f"{descricao} · {item.sabor}"
+            linhas.append(f"- {item.quantidade} x {descricao}")
+        linhas.append(f"Total: R$ {self.total():.2f}")
+        return "\n".join(linhas)
+
+    def link_whatsapp(self):
+        parametros = urlencode({"text": self.texto_whatsapp()})
+        return f"https://wa.me/{self.WHATSAPP_NUMERO}?{parametros}"
 
     def cancelada(self):
         return self.status == StatusEncomenda.CANCELADA

@@ -1,6 +1,10 @@
 # Ajuda: guia do professor E20
 """Dados que toda página recebe. Registrado em TEMPLATES (config/settings.py)."""
+from decimal import Decimal
+
 from .carrinho import Carrinho, quantidade_dos_itens, soma_dos_itens
+from .choices import NivelFidelidade
+from .regras import GASTO_OURO, GASTO_PRATA, desconto_fidelidade, nivel_fidelidade
 
 
 def carrinho(request):
@@ -9,8 +13,35 @@ def carrinho(request):
     Carrinho vazio não consulta o banco: itens() só busca produto quando há linha na sessão.
     """
     itens = Carrinho(request).itens()
-    return {
+    contexto = {
         "carrinho_itens": itens,
         "carrinho_soma": soma_dos_itens(itens),
         "carrinho_quantidade": quantidade_dos_itens(itens),
     }
+    fidelidade = {
+        "limite_prata": GASTO_PRATA,
+        "limite_ouro": GASTO_OURO,
+        "autenticado": False,
+    }
+    if request.user.is_authenticated and not request.user.is_staff:
+        gasto = request.user.gasto_fidelidade_entregue()
+        nivel = nivel_fidelidade(gasto)
+        faltam = Decimal("0.00")
+        proximo = None
+        if nivel == NivelFidelidade.BRONZE:
+            faltam = GASTO_PRATA - gasto
+            proximo = "Prata"
+        elif nivel == NivelFidelidade.PRATA:
+            faltam = GASTO_OURO - gasto
+            proximo = "Ouro"
+        fidelidade.update({
+            "autenticado": True,
+            "gasto": gasto,
+            "nivel_nome": dict(NivelFidelidade.choices)[nivel],
+            "faltam": faltam,
+            "proximo": proximo,
+        })
+    else:
+        fidelidade["equipe"] = request.user.is_authenticated and request.user.is_staff
+    contexto["fidelidade"] = fidelidade
+    return contexto

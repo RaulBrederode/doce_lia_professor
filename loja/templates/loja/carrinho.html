@@ -29,6 +29,10 @@
         {% endfor %}
       </table>
       <p class="preco">Soma dos itens: R$ {{ soma|floatformat:2 }}</p>
+      {% if programa_fidelidade %}
+      <p class="suave">Fidelidade {{ programa_fidelidade.nivel }}:
+        {{ programa_fidelidade.desconto }}% de desconto nos doces.</p>
+      {% endif %}
       <p class="suave">A taxa de entrega entra na confirmação, conforme a zona. Bolo de festa é pela
         <a href="{% url 'encomenda' %}">página de encomenda</a>, porque precisa do tamanho.</p>
 

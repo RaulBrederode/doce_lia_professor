@@ -1,0 +1,30 @@
+<aside class="fidelidade" aria-label="Programa de fidelidade">
+  <div class="container">
+    <div class="fidelidade__conteudo">
+      <div>
+        <p class="fidelidade__titulo">Programa Fidelidade Doce Lia</p>
+        {% if fidelidade.autenticado %}
+          <p class="fidelidade__status">
+            Você está no nível <strong>{{ fidelidade.nivel_nome }}</strong>
+            com R$ {{ fidelidade.gasto|floatformat:2 }} em doces entregues.
+            {% if fidelidade.proximo %}
+              Faltam R$ {{ fidelidade.faltam|floatformat:2 }} para alcançar {{ fidelidade.proximo }}.
+            {% else %}
+              Você já recebeu o maior desconto do programa.
+            {% endif %}
+          </p>
+        {% elif fidelidade.equipe %}
+          <p class="fidelidade__status">Clientes acumulam nível pelo valor dos doces em encomendas entregues.</p>
+        {% else %}
+          <p class="fidelidade__status">Entre ou crie uma conta para acompanhar seu nível de fidelidade.</p>
+        {% endif %}
+      </div>
+      <div class="fidelidade__niveis" aria-label="Níveis e descontos">
+        <span><strong>Bronze</strong> · 0%</span>
+        <span><strong>Prata</strong> · 5% a partir de R$ {{ fidelidade.limite_prata|floatformat:2 }}</span>
+        <span><strong>Ouro</strong> · 10% a partir de R$ {{ fidelidade.limite_ouro|floatformat:2 }}</span>
+      </div>
+    </div>
+    <p class="fidelidade__aviso">O desconto vale apenas sobre o valor dos doces. A taxa de entrega continua integral.</p>
+  </div>
+</aside>

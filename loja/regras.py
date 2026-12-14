@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from cardapio.choices import Categoria
 
-from .choices import Forma, StatusEncomenda, Zona
+from .choices import Forma, NivelFidelidade, StatusEncomenda, Zona
 
 
 def epoca_sao_joao(data):
@@ -49,6 +49,26 @@ def total_encomenda(itens, forma, zona):
     for item in itens:
         total = total + preco_item(item.preco_unitario, item.quantidade, item.kg)
     return total
+
+
+GASTO_PRATA = Decimal("300.00")
+GASTO_OURO = Decimal("600.00")
+
+
+def nivel_fidelidade(gasto_em_doces):
+    if gasto_em_doces >= GASTO_OURO:
+        return NivelFidelidade.OURO
+    if gasto_em_doces >= GASTO_PRATA:
+        return NivelFidelidade.PRATA
+    return NivelFidelidade.BRONZE
+
+
+def desconto_fidelidade(nivel):
+    if nivel == NivelFidelidade.PRATA:
+        return Decimal("0.05")
+    if nivel == NivelFidelidade.OURO:
+        return Decimal("0.10")
+    return Decimal("0")
 
 
 LIMITE_FESTA_POR_DIA = 6

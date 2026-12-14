@@ -47,3 +47,9 @@ class TamanhoBolo(Decimal, models.Choices):
     UM_E_MEIO = "1.5", "1,5 kg"
     DOIS = "2", "2 kg"
     TRES = "3", "3 kg"
+
+
+class NivelFidelidade(models.TextChoices):
+    BRONZE = "bronze", "Bronze"
+    PRATA = "prata", "Prata"
+    OURO = "ouro", "Ouro"

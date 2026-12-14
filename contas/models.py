@@ -4,6 +4,8 @@
 AbstractUser já traz usuário, senha, nome, sobrenome, e-mail, is_staff e o resto do login.
 O Usuario só acrescenta o que a encomenda precisa: telefone, endereço e zona.
 """
+from decimal import Decimal
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
@@ -25,3 +27,16 @@ class Usuario(AbstractUser):
     def dados_da_encomenda(self):
         """O que o formulário da encomenda já pode trazer preenchido para quem entrou."""
         return {"nome": self.get_full_name(), "telefone": self.telefone, "endereco": self.endereco, "zona": self.zona}
+
+    def gasto_fidelidade_entregue(self):
+        from loja.choices import StatusEncomenda
+        from loja.models import Encomenda
+
+        entregues = Encomenda.objects.filter(
+            usuario=self,
+            status=StatusEncomenda.ENTREGUE,
+        ).prefetch_related("itens")
+        return sum(
+            (encomenda.subtotal_doces() for encomenda in entregues),
+            Decimal("0.00"),
+        )

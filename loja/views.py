@@ -19,9 +19,10 @@ from .carrinho import Carrinho, cabe_no_carrinho, quantidade_dos_itens, soma_dos
 from .conferir import data_aceita, data_aceita_para_itens
 from .cookies import (COOKIE_AVISO, VALIDADE_AVISO, apagar_preferencias, encomenda_lembrada, item_lembrado,
                       lembrar_encomenda, lembrar_item)
+from .choices import NivelFidelidade
 from .forms import AdicionarAoCarrinhoForm, DiaDoPainelForm, EncomendaForm, ItemForm
 from .models import Encomenda, ItemEncomenda
-from .regras import resumo_de_producao, total_do_dia
+from .regras import desconto_fidelidade, nivel_fidelidade, resumo_de_producao, total_do_dia
 
 
 def dados_iniciais(request):
@@ -67,6 +68,7 @@ class EncomendaView(TemplateView):
             ligar_ao_cliente(request, form)
             nova = form.save()
             ItemEncomenda.objects.create(encomenda=nova, **item.cleaned_data)
+            nova.aplicar_fidelidade()
             guardar_na_sessao(request, nova)
             messages.success(request, f"Encomenda nº {nova.id} recebida! Obrigada, {nova.nome}.")
             resposta = redirect("encomenda_ok", id=nova.id)
@@ -93,7 +95,15 @@ class CarrinhoView(TemplateView):
             }
             for item in itens
         ]
-        return {"itens": itens, "linhas": linhas, "soma": soma_dos_itens(itens), "form": form}
+        contexto = {"itens": itens, "linhas": linhas, "soma": soma_dos_itens(itens), "form": form}
+        if self.request.user.is_authenticated:
+            gasto = self.request.user.gasto_fidelidade_entregue()
+            nivel = nivel_fidelidade(gasto)
+            contexto["programa_fidelidade"] = {
+                "nivel": dict(NivelFidelidade.choices)[nivel],
+                "desconto": int(desconto_fidelidade(nivel) * 100),
+            }
+        return contexto
 
     def get(self, request, *args, **kwargs):
         itens = Carrinho(request).itens()

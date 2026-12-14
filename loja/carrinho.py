@@ -91,6 +91,7 @@ class Carrinho:
         for item in itens:
             item.encomenda = encomenda
         ItemEncomenda.objects.bulk_create(itens)
+        encomenda.aplicar_fidelidade()
         self.esvaziar()
         return encomenda
 

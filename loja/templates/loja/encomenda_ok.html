@@ -23,8 +23,15 @@
       </tr>
       {% endfor %}
     </table>
+    <p>Subtotal dos doces: R$ {{ encomenda.subtotal_doces|floatformat:2 }}</p>
+    {% if encomenda.desconto_doces %}
+    <p>Desconto Fidelidade {{ encomenda.get_nivel_fidelidade_display }}:
+      - R$ {{ encomenda.desconto_doces|floatformat:2 }}</p>
+    {% endif %}
     <p>Taxa de entrega: R$ {{ encomenda.taxa|floatformat:2 }}</p>
     <p class="preco">Valor total: R$ {{ encomenda.total|floatformat:2 }}</p>
+    <p><a class="btn btn--destaque" href="{{ encomenda.link_whatsapp }}" target="_blank"
+          rel="noopener noreferrer">Enviar pelo WhatsApp</a></p>
     <p><a href="{% url 'cardapio' %}">Voltar ao cardápio</a></p>
   </div>
 </section>
