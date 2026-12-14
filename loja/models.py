@@ -84,7 +84,7 @@ class Encomenda(models.Model):
 
     def link_whatsapp(self):
         parametros = urlencode({"text": self.texto_whatsapp()})
-        return f"https://wa.me/{self.WHATSAPP_NUMERO}?{parametros}"
+        return f"https://wa.me/{settings.WHATSAPP_NUMERO}?{parametros}"
 
     def cancelada(self):
         return self.status == StatusEncomenda.CANCELADA

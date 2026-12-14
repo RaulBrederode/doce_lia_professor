@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from urllib.parse import parse_qs, urlparse
 
+from django.conf import settings
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
@@ -107,7 +108,7 @@ class EncomendaTest(TestCase):
         url = urlparse(encomenda.link_whatsapp())
         texto = parse_qs(url.query)["text"][0]
         self.assertEqual(url.netloc, "wa.me")
-        self.assertEqual(url.path, f"/{encomenda.WHATSAPP_NUMERO}")
+        self.assertEqual(url.path, f"/{settings.WHATSAPP_NUMERO}")
         self.assertIn(f"encomenda nº {encomenda.id}", texto)
         self.assertIn("Brigadeiro de pote", texto)
         self.assertIn(self.data.strftime("%d/%m/%Y"), texto)
