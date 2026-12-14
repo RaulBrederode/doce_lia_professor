@@ -19,7 +19,7 @@
 
     <div class="grade">
       {% for produto in produtos %}
-        <article class="cartao{% if not produto.disponivel %} cartao--esgotado{% endif %}">
+        <article class="cartao cartao--produto{% if not produto.disponivel %} cartao--esgotado{% endif %}">
           <div class="cartao__img">
             {% if produto.imagem %}
               <img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">
@@ -34,11 +34,11 @@
           <p class="preco">{{ produto.preco_formatado }} <small>/ {{ produto.unidade }}</small></p>
           {% if produto.so_sao_joao %}<span class="selo">Só em maio e junho</span>{% endif %}
           {% if not produto.disponivel %}
-            <span class="selo selo--neutro">Em falta</span>
+            <div class="cartao__acoes"><span class="selo selo--neutro">Em falta</span></div>
           {% elif produto.categoria == festa %}
-            <p><a class="btn btn--secundario" href="{% url 'encomenda' %}">Encomendar (escolha o tamanho)</a></p>
+            <div class="cartao__acoes"><a class="btn btn--secundario" href="{% url 'encomenda' %}">Encomendar (escolha o tamanho)</a></div>
           {% else %}
-            <form method="post" action="{% url 'carrinho_adicionar' produto.id %}" class="cartao__carrinho" data-carrinho-adicionar>
+            <form method="post" action="{% url 'carrinho_adicionar' produto.id %}" class="cartao__carrinho cartao__acoes" data-carrinho-adicionar>
               {% csrf_token %}
               <label>Quantidade {{ form_carrinho.quantidade }}</label>
               <button type="submit" class="btn">Adicionar ao carrinho</button>
