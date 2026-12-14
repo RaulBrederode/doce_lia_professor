@@ -50,9 +50,20 @@ class ItemEncomenda(models.Model):
     sabor = models.CharField(max_length=60, blank=True)
     quantidade = models.PositiveIntegerField()
     kg = models.DecimalField(max_digits=3, decimal_places=1, null=True, blank=True)
+    # Preço do produto na hora do pedido (por unidade ou por kg): reajuste no cardápio não muda encomenda antiga.
+    preco_unitario = models.DecimalField("preço na compra", max_digits=7, decimal_places=2, blank=True)
+
+    def save(self, *args, **kwargs):
+        # Item novo, ou produto trocado no admin, copia o preço atual do cardápio.
+        anterior = None
+        if self.pk:
+            anterior = ItemEncomenda.objects.filter(pk=self.pk).values_list("produto_id", flat=True).first()
+        if self.preco_unitario is None or anterior not in (None, self.produto_id):
+            self.preco_unitario = self.produto.preco
+        super().save(*args, **kwargs)
 
     def subtotal(self):
-        return preco_item(self.produto.preco, self.quantidade, self.kg)
+        return preco_item(self.preco_unitario, self.quantidade, self.kg)
 
     def __str__(self):
         return f"{self.quantidade} x {self.produto.nome}"

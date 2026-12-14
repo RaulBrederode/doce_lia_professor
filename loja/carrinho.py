@@ -68,7 +68,7 @@ class Carrinho:
         for linha in self.linhas:
             produto = produtos.get(linha["produto"])
             if produto is not None and cabe_no_carrinho(produto):
-                itens.append(ItemEncomenda(produto=produto, quantidade=linha["qtd"]))
+                itens.append(ItemEncomenda(produto=produto, quantidade=linha["qtd"], preco_unitario=produto.preco))
         return itens
 
     def esvaziar(self):

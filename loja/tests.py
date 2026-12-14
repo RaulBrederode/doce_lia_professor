@@ -603,3 +603,37 @@ class ConfirmacaoProtegidaTest(TestCase):
         dados = {k: v for k, v in self.dados().items() if k not in ("produto", "sabor", "quantidade")}
         resposta = self.client.post(reverse("carrinho"), dados)
         self.assertRedirects(resposta, reverse("encomenda_ok", args=[Encomenda.objects.get().id]))
+
+
+class PrecoDoItemTest(TestCase):
+    """O item guarda o preço da hora do pedido: reajustar o produto não muda encomenda já feita."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.pote = Produto.objects.create(nome="Bolo de pote", categoria=Categoria.POTE, preco=Decimal("9.00"))
+
+    def dados(self, **extras):
+        return {"nome": "Cliente Teste", "telefone": "(00) 00000-0000",
+                "data_entrega": (date.today() + timedelta(days=5)).isoformat(), "forma": Forma.RETIRADA, **extras}
+
+    def reajustar_e_conferir(self):
+        self.pote.preco = Decimal("20.00")
+        self.pote.save()
+        self.assertEqual(Encomenda.objects.get().total(), Decimal("18.00"))
+
+    def test_reajuste_nao_muda_encomenda_pelo_formulario(self):
+        self.client.post(reverse("encomenda"), self.dados(produto=self.pote.pk, quantidade=2))
+        self.reajustar_e_conferir()
+
+    def test_reajuste_nao_muda_encomenda_pelo_carrinho(self):
+        self.client.post(reverse("carrinho_adicionar", args=[self.pote.pk]), {"quantidade": 2})
+        self.client.post(reverse("carrinho"), self.dados())
+        self.reajustar_e_conferir()
+
+    def test_trocar_o_produto_do_item_copia_o_preco_novo(self):
+        self.client.post(reverse("encomenda"), self.dados(produto=self.pote.pk, quantidade=1))
+        outro = Produto.objects.create(nome="Canjica", categoria=Categoria.POTE, preco=Decimal("12.00"))
+        item = Encomenda.objects.get().itens.get()
+        item.produto = outro
+        item.save()
+        self.assertEqual(item.preco_unitario, Decimal("12.00"))

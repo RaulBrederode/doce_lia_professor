@@ -7,6 +7,7 @@ from .models import Encomenda, ItemEncomenda
 class ItemEncomendaInline(admin.TabularInline):
     model = ItemEncomenda
     extra = 0
+    readonly_fields = ("preco_unitario",)
 
 
 @admin.register(Encomenda)
