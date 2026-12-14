@@ -1,6 +1,7 @@
 # Ajuda: guia do professor E21
 """Views da loja, todas baseadas em classe (CBV): cada página escolhe a classe genérica do Django que já faz o trabalho."""
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.template.loader import render_to_string
@@ -20,7 +21,7 @@ from .cookies import (COOKIE_AVISO, VALIDADE_AVISO, apagar_preferencias, encomen
                       lembrar_encomenda, lembrar_item)
 from .forms import AdicionarAoCarrinhoForm, DiaDoPainelForm, EncomendaForm, ItemForm
 from .models import Encomenda, ItemEncomenda
-from .regras import total_do_dia
+from .regras import resumo_de_producao, total_do_dia
 
 
 def dados_iniciais(request):
@@ -226,6 +227,17 @@ class EncomendaOkView(DetailView):
         return encomenda
 
 
+class MinhasEncomendasView(LoginRequiredMixin, ListView):
+    """As encomendas da conta que entrou, da mais nova para a mais antiga. Visitante vai para o login."""
+
+    template_name = "loja/minhas_encomendas.html"
+    context_object_name = "encomendas"
+
+    def get_queryset(self):
+        encomendas = Encomenda.objects.filter(usuario=self.request.user).order_by("-criada_em")
+        return encomendas.prefetch_related("itens__produto")
+
+
 class SobreView(TemplateView):
     template_name = "loja/sobre.html"
 
@@ -251,6 +263,7 @@ class PainelView(SoEquipeMixin, ListView):
         contexto["dia"] = self.dia
         contexto["form"] = DiaDoPainelForm(initial={"data": self.dia})
         contexto["total_do_dia"] = total_do_dia(self.object_list)  # RF10
+        contexto["producao"] = resumo_de_producao(self.object_list)  # RF11
         return contexto
 
 

@@ -17,6 +17,22 @@
 
     <p class="preco">Total do dia {{ dia|date:"d/m/Y" }}: R$ {{ total_do_dia|floatformat:2 }} <small class="suave">(sem as canceladas)</small></p>
 
+    {% if producao %}
+      <h2>Para produzir</h2>
+      <table class="tabela">
+        <thead><tr><th>Qtd</th><th>Item</th></tr></thead>
+        <tbody>
+          {% for linha in producao %}
+            <tr>
+              <td><strong>{{ linha.quantidade }}</strong></td>
+              <td>{{ linha.produto }}{% if linha.kg %} ({{ linha.kg|floatformat:1 }} kg){% endif %}{% if linha.sabor %} · {{ linha.sabor }}{% endif %}{% if linha.sem_lactose %} <span class="selo">Sem lactose</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+
+    <h2>Encomendas</h2>
     <table class="tabela">
       <thead><tr><th>#</th><th>Cliente</th><th>Itens</th><th>Entrega</th><th>Total</th><th>Status</th><th>Mudar status</th></tr></thead>
       <tbody>

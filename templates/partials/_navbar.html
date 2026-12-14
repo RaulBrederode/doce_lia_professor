@@ -17,6 +17,7 @@
           <li><a href="{% url 'painel' %}" {% if pagina == "painel" %}class="ativo" aria-current="page"{% endif %}>Painel</a></li>
         {% endif %}
         {% if user.is_authenticated %}
+          <li><a href="{% url 'minhas_encomendas' %}" {% if pagina == "minhas_encomendas" %}class="ativo" aria-current="page"{% endif %}>Minhas encomendas</a></li>
           <li>
             <form method="post" action="{% url 'logout' %}">
               {% csrf_token %}

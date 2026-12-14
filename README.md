@@ -101,12 +101,13 @@ As encomendas e os produtos voltam; o superusuário é criado de novo. O `db.sql
 | `/carrinho/adicionar/<id>/` | (sem página) | loja | Só POST: o cardápio adiciona o produto por AJAX e abre o modal sem sair da página; sem JavaScript, volta ao cardápio. Bolo de festa vai para `/encomenda/` |
 | `/carrinho/item/<id>/` | (sem página) | loja | Só POST: atualiza a quantidade ou remove um item específico do carrinho |
 | `/carrinho/esvaziar/` | (sem página) | loja | Só POST: esvazia o carrinho da sessão |
+| `/minhas-encomendas/` | Minhas encomendas | loja | Exige login: as encomendas da conta, com status, itens e total |
 | `/sobre/` | Sobre | loja | A história da Doce Lia (fictícia) |
 | `/cookies/` | (sem página) | loja | Só POST: recebe Aceitar ou Recusar do aviso de cookies (`ResponderCookiesView`), grava `aviso_cookies` e volta para a página de origem; Recusar apaga as preferências (`loja/cookies.py`) |
 | `/contas/cadastro/` | Criar conta | contas | Cadastro do cliente (`CadastroForm`): usuário, nome, e-mail, telefone, endereço, zona e senha duas vezes; já entra na conta |
 | `/contas/login/` | Entrar | contas | Login do cliente e da equipe (`EntrarView`); sem `?next=`, a equipe vai para o painel e o cliente para o início |
 | `/contas/logout/` | (sem página) | contas | Só POST: sai da conta (o carrinho sai junto) |
-| `/painel/` | Painel | loja | Área da Dona Lia, só equipe (`is_staff`): encomendas do dia (`?data=2030-03-10`, ou hoje), total do dia sem as canceladas e botões de status pela RN09 |
+| `/painel/` | Painel | loja | Área da Dona Lia, só equipe (`is_staff`): encomendas do dia (`?data=2030-03-10`, ou hoje), resumo de produção, total do dia sem as canceladas e botões de status pela RN09 |
 | `/painel/<id>/status/` | (sem página) | loja | Só POST: muda o status para o próximo ou cancelada (`PainelStatusView`) |
 | `/design-system/` | Design System | loja | Cores, fontes, botões, cartões, formulário e tabela |
 | `/admin/` | Admin | Django | Cadastro de produtos (com foto) e das encomendas |
@@ -161,7 +162,7 @@ doce-lia-sistema/
 │   ├── forms.py · formatos.py   ← formulários e a conferência do telefone
 │   ├── carrinho.py · context_processors.py  ← carrinho na sessão e o carrinho em toda página
 │   ├── admin.py · views.py · urls.py · tests.py
-│   └── templates/loja/    ← inicio, encomenda, encomenda_ok, carrinho, sobre, painel, design_system
+│   └── templates/loja/    ← inicio, encomenda, encomenda_ok, minhas_encomendas, carrinho, sobre, painel, design_system
 ├── templates/
 │   ├── base.html · 404.html
 │   ├── partials/_navbar.html · _footer.html · _carrinho_flutuante.html

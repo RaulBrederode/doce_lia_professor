@@ -82,3 +82,19 @@ def total_do_dia(encomendas):
         if encomenda.status != StatusEncomenda.CANCELADA:
             total = total + encomenda.total()
     return total
+
+
+# RF11: o que a cozinha precisa fazer no dia, sem as canceladas
+def resumo_de_producao(encomendas):
+    """Junta os itens iguais: mesmo produto, tamanho, sabor e versão (com ou sem lactose)."""
+    linhas = {}
+    for encomenda in encomendas:
+        if encomenda.status == StatusEncomenda.CANCELADA:
+            continue
+        for item in encomenda.itens.all():
+            sabor = " ".join(item.sabor.split())
+            chave = (item.produto.nome, item.kg or 0, sabor.casefold(), encomenda.sem_lactose)
+            linha = linhas.setdefault(chave, {"produto": item.produto.nome, "kg": item.kg, "sabor": sabor,
+                                              "sem_lactose": encomenda.sem_lactose, "quantidade": 0})
+            linha["quantidade"] += item.quantidade
+    return [linhas[chave] for chave in sorted(linhas)]

@@ -637,3 +637,52 @@ class PrecoDoItemTest(TestCase):
         item.produto = outro
         item.save()
         self.assertEqual(item.preco_unitario, Decimal("12.00"))
+
+
+class MinhasEncomendasTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.pote = Produto.objects.create(nome="Bolo de pote", categoria=Categoria.POTE, preco=Decimal("9.00"))
+        cls.cliente = Usuario.objects.create_user("cliente", password="senha-teste-123")
+        cls.outro = Usuario.objects.create_user("outro", password="senha-teste-123")
+
+    def encomenda(self, usuario):
+        nova = Encomenda.objects.create(nome="Cliente Teste", telefone="(00) 00000-0000", forma=Forma.RETIRADA,
+                                        data_entrega=date.today() + timedelta(days=5), usuario=usuario)
+        nova.itens.create(produto=self.pote, quantidade=2)
+        return nova
+
+    def test_sem_login_vai_para_o_login(self):
+        url = reverse("minhas_encomendas")
+        self.assertRedirects(self.client.get(url), f"{reverse('login')}?next={url}")
+
+    def test_mostra_so_as_da_conta_da_mais_nova_para_a_mais_antiga(self):
+        primeira = self.encomenda(self.cliente)
+        self.encomenda(self.outro)
+        self.encomenda(None)
+        segunda = self.encomenda(self.cliente)
+        self.client.force_login(self.cliente)
+        resposta = self.client.get(reverse("minhas_encomendas"))
+        self.assertEqual(list(resposta.context["encomendas"]), [segunda, primeira])
+        self.assertContains(resposta, "R$ 18,00")
+
+    def test_sem_encomendas_avisa(self):
+        self.client.force_login(self.cliente)
+        self.assertContains(self.client.get(reverse("minhas_encomendas")), "Você ainda não tem encomendas.")
+
+
+class ResumoDeProducaoTest(TestCase):
+    """RF11: itens iguais somados, versões diferentes separadas, canceladas fora."""
+
+    def test_soma_no_painel(self):
+        pote = Produto.objects.create(nome="Bolo de pote", categoria=Categoria.POTE, preco=Decimal("9.00"))
+        dia = date.today() + timedelta(days=5)
+        pedidos = [(2, "Limão", False, StatusEncomenda.RECEBIDA), (3, " limão ", False, StatusEncomenda.PRONTA),
+                   (1, "Limão", True, StatusEncomenda.RECEBIDA), (7, "Limão", False, StatusEncomenda.CANCELADA)]
+        for quantidade, sabor, sem_lactose, status in pedidos:
+            nova = Encomenda.objects.create(nome="Cliente Teste", telefone="(00) 00000-0000", forma=Forma.RETIRADA,
+                                            data_entrega=dia, sem_lactose=sem_lactose, status=status)
+            nova.itens.create(produto=pote, sabor=sabor, quantidade=quantidade)
+        self.client.force_login(Usuario.objects.create_user("dona", password="senha-teste-123", is_staff=True))
+        producao = self.client.get(reverse("painel"), {"data": dia.isoformat()}).context["producao"]
+        self.assertEqual([(l["quantidade"], l["sem_lactose"]) for l in producao], [(5, False), (1, True)])

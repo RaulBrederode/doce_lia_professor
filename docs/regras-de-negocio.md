@@ -34,6 +34,7 @@ Opções em `loja/choices.py::StatusEncomenda`.
 |---|---|---|
 | RN09 | `recebida` (padrão) → `confirmada` → `pronta` → `entregue`, um passo por vez; `cancelada` pode acontecer antes de `entregue`. Entregue e cancelada são o fim do caminho | `loja/regras.py::PROXIMO_STATUS`, `loja/regras.py::status_permitidos`, `loja/models.py::Encomenda.proximos_status`, `loja/views.py::PainelStatusView` |
 | RF10 | Total do dia: soma dos totais das encomendas de uma data de entrega, sem as canceladas | `loja/regras.py::total_do_dia`, `loja/views.py::PainelView` |
+| RF11 | Resumo de produção do dia: soma as quantidades por produto, tamanho, sabor e versão sem lactose, sem as canceladas | `loja/regras.py::resumo_de_producao`, `loja/views.py::PainelView` |
 
 O status muda pelo painel (`/painel/`, só POST) e pelo admin. O admin não confere a RN09.
 
@@ -41,6 +42,7 @@ O status muda pelo painel (`/painel/`, só POST) e pelo admin. O admin não conf
 
 - Painel da Dona Lia (`/painel/`) e mudança de status só para conta da equipe (`is_staff`): sem login vai para o login; cliente logado volta para o início com aviso (`contas/mixins.py::SoEquipeMixin`). Decisão de 10/12/2026: com o cadastro aberto, só login deixaria qualquer cliente ver nome e telefone de todas as encomendas.
 - Confirmação da encomenda (`/encomenda/<id>/ok/`) só para a equipe, o dono da conta ou quem fez a encomenda neste navegador (o número fica na sessão); para o resto, 404 (`loja/acesso.py::pode_ver_encomenda`, ADR 0008).
+- Minhas encomendas (`/minhas-encomendas/`) exige login e mostra só as encomendas da própria conta.
 - Admin (`/admin/`) só para usuário da equipe (`is_staff`).
 
 ## Conta do cliente
