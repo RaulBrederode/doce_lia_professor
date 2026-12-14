@@ -36,3 +36,6 @@
 .carrinho__item-form input { width: 5em; min-height: 44px; padding: var(--esp-2); border: 2px solid var(--cor-borda); border-radius: var(--raio-campo);
   font: inherit; background: var(--cor-superficie); color: var(--cor-texto); }
 .carrinho__item-form .btn { padding: var(--esp-2) var(--esp-3); }
+
+/* Botões das encomendas ficam centralizados e separados dentro do cartão. */
+.minhas-encomendas__acoes { display: flex; flex-direction: column; align-items: center; gap: var(--esp-2); margin-top: var(--esp-4); }

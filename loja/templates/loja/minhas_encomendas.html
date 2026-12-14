@@ -19,7 +19,7 @@
             {% endfor %}
           </ul>
           <p class="preco">Total: R$ {{ encomenda.total|floatformat:2 }}</p>
-          <div class="cartao__acoes">
+          <div class="cartao__acoes minhas-encomendas__acoes">
             <a class="btn btn--destaque" href="{{ encomenda.link_whatsapp }}" target="_blank"
                rel="noopener noreferrer">Enviar pelo WhatsApp</a>
             <form method="post" action="{% url 'pedir_de_novo' encomenda.id %}">
