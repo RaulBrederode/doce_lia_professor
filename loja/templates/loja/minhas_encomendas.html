@@ -19,6 +19,10 @@
             {% endfor %}
           </ul>
           <p class="preco">Total: R$ {{ encomenda.total|floatformat:2 }}</p>
+          <form method="post" action="{% url 'pedir_de_novo' encomenda.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--secundario">Pedir de novo</button>
+          </form>
         </article>
       {% empty %}
         <p>Você ainda não tem encomendas. <a href="{% url 'cardapio' %}">Escolha os doces no cardápio.</a></p>

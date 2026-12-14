@@ -12,6 +12,7 @@ urlpatterns = [
     path("carrinho/item/<int:id>/", views.CarrinhoItemView.as_view(), name="carrinho_item"),
     path("carrinho/esvaziar/", views.CarrinhoEsvaziarView.as_view(), name="carrinho_esvaziar"),
     path("minhas-encomendas/", views.MinhasEncomendasView.as_view(), name="minhas_encomendas"),
+    path("minhas-encomendas/<int:id>/pedir-de-novo/", views.PedirDeNovoView.as_view(), name="pedir_de_novo"),
     path("sobre/", views.SobreView.as_view(), name="sobre"),
     path("painel/", views.PainelView.as_view(), name="painel"),
     path("painel/<int:id>/status/", views.PainelStatusView.as_view(), name="painel_status"),

@@ -102,6 +102,7 @@ As encomendas e os produtos voltam; o superusuário é criado de novo. O `db.sql
 | `/carrinho/item/<id>/` | (sem página) | loja | Só POST: atualiza a quantidade ou remove um item específico do carrinho |
 | `/carrinho/esvaziar/` | (sem página) | loja | Só POST: esvazia o carrinho da sessão |
 | `/minhas-encomendas/` | Minhas encomendas | loja | Exige login: as encomendas da conta, com status, itens e total |
+| `/minhas-encomendas/<id>/pedir-de-novo/` | (sem página) | loja | Só POST: põe os itens daquela encomenda no carrinho |
 | `/sobre/` | Sobre | loja | A história da Doce Lia (fictícia) |
 | `/cookies/` | (sem página) | loja | Só POST: recebe Aceitar ou Recusar do aviso de cookies (`ResponderCookiesView`), grava `aviso_cookies` e volta para a página de origem; Recusar apaga as preferências (`loja/cookies.py`) |
 | `/contas/cadastro/` | Criar conta | contas | Cadastro do cliente (`CadastroForm`): usuário, nome, e-mail, telefone, endereço, zona e senha duas vezes; já entra na conta |

@@ -686,3 +686,48 @@ class ResumoDeProducaoTest(TestCase):
         self.client.force_login(Usuario.objects.create_user("dona", password="senha-teste-123", is_staff=True))
         producao = self.client.get(reverse("painel"), {"data": dia.isoformat()}).context["producao"]
         self.assertEqual([(l["quantidade"], l["sem_lactose"]) for l in producao], [(5, False), (1, True)])
+
+
+class PedirDeNovoTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.pote = Produto.objects.create(nome="Bolo de pote", categoria=Categoria.POTE, preco=Decimal("9.00"))
+        cls.festa = Produto.objects.create(nome="Bolo de festa", categoria=Categoria.FESTA, preco=Decimal("90.00"))
+        cls.cliente = Usuario.objects.create_user("cliente", password="senha-teste-123")
+        cls.outro = Usuario.objects.create_user("outro", password="senha-teste-123")
+
+    def encomenda(self, *produtos):
+        nova = Encomenda.objects.create(nome="Cliente Teste", telefone="(00) 00000-0000", forma=Forma.RETIRADA,
+                                        data_entrega=date.today() + timedelta(days=5), usuario=self.cliente)
+        for produto in produtos:
+            nova.itens.create(produto=produto, quantidade=2)
+        return nova
+
+    def pedir(self, encomenda, usuario=None):
+        self.client.force_login(usuario or self.cliente)
+        return self.client.post(reverse("pedir_de_novo", args=[encomenda.id]))
+
+    def test_itens_voltam_para_o_carrinho_e_festa_fica_de_fora(self):
+        resposta = self.pedir(self.encomenda(self.pote, self.festa))
+        self.assertRedirects(resposta, reverse("carrinho"))
+        self.assertEqual(self.client.session["carrinho"], [{"produto": self.pote.pk, "qtd": 2}])
+        self.assertIn("aviso", [tipo for tipo, _ in mensagens(resposta)])
+
+    def test_nada_cabe_volta_para_a_lista(self):
+        resposta = self.pedir(self.encomenda(self.festa))
+        self.assertRedirects(resposta, reverse("minhas_encomendas"))
+        self.assertNotIn("carrinho", self.client.session)
+
+    def test_produto_em_falta_fica_de_fora(self):
+        encomenda = self.encomenda(self.pote)
+        Produto.objects.filter(pk=self.pote.pk).update(disponivel=False)
+        self.pedir(encomenda)
+        self.assertNotIn("carrinho", self.client.session)
+
+    def test_encomenda_de_outra_conta_da_404(self):
+        self.assertEqual(self.pedir(self.encomenda(self.pote), self.outro).status_code, 404)
+
+    def test_get_da_405(self):
+        encomenda = self.encomenda(self.pote)
+        self.client.force_login(self.cliente)
+        self.assertEqual(self.client.get(reverse("pedir_de_novo", args=[encomenda.id])).status_code, 405)

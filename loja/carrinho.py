@@ -40,6 +40,16 @@ class Carrinho:
         linha["qtd"] = min(linha["qtd"] + quantidade, QUANTIDADE_MAXIMA)
         self.sessao[CHAVE_DA_SESSAO] = self.linhas  # reatribui: assim o Django percebe que a sessão mudou
 
+    def repetir(self, itens):
+        """Põe no carrinho os itens de uma encomenda antiga. Devolve os nomes dos que ficaram de fora."""
+        de_fora = []
+        for item in itens:
+            if cabe_no_carrinho(item.produto):
+                self.somar(item.produto, item.quantidade)
+            else:
+                de_fora.append(item.produto.nome)
+        return de_fora
+
     def definir_quantidade(self, produto_id, quantidade):
         if not 1 <= quantidade <= QUANTIDADE_MAXIMA:
             return False

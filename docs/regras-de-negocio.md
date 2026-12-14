@@ -43,6 +43,7 @@ O status muda pelo painel (`/painel/`, só POST) e pelo admin. O admin não conf
 - Painel da Dona Lia (`/painel/`) e mudança de status só para conta da equipe (`is_staff`): sem login vai para o login; cliente logado volta para o início com aviso (`contas/mixins.py::SoEquipeMixin`). Decisão de 10/12/2026: com o cadastro aberto, só login deixaria qualquer cliente ver nome e telefone de todas as encomendas.
 - Confirmação da encomenda (`/encomenda/<id>/ok/`) só para a equipe, o dono da conta ou quem fez a encomenda neste navegador (o número fica na sessão); para o resto, 404 (`loja/acesso.py::pode_ver_encomenda`, ADR 0008).
 - Minhas encomendas (`/minhas-encomendas/`) exige login e mostra só as encomendas da própria conta.
+- Pedir de novo (só POST) copia para o carrinho os itens de uma encomenda da própria conta, com o preço atual. Bolo de festa e produto em falta ficam de fora; sabor e sem lactose não são copiados. Encomenda de outra conta dá 404 (`loja/carrinho.py::Carrinho.repetir`).
 - Admin (`/admin/`) só para usuário da equipe (`is_staff`).
 
 ## Conta do cliente

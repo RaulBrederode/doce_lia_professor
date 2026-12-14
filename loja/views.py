@@ -238,6 +238,26 @@ class MinhasEncomendasView(LoginRequiredMixin, ListView):
         return encomendas.prefetch_related("itens__produto")
 
 
+class PedirDeNovoView(LoginRequiredMixin, View):
+    """Botão Pedir de novo: os itens de uma encomenda da própria conta voltam para o carrinho. Só POST."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, id, *args, **kwargs):
+        # usuario=request.user: encomenda de outra conta dá 404, como se não existisse
+        encomenda = get_object_or_404(Encomenda, id=id, usuario=request.user)
+        itens = encomenda.itens.select_related("produto")
+        de_fora = Carrinho(request).repetir(itens)
+        if de_fora:
+            nomes = ", ".join(dict.fromkeys(de_fora))
+            messages.warning(request, f"Ficou de fora: {nomes}. Bolo de festa é pela página de encomenda; "
+                                      "os outros estão em falta.")
+        if len(de_fora) == len(itens):
+            return redirect("minhas_encomendas")
+        messages.success(request, "Itens no carrinho, com o preço de hoje. Confira antes de finalizar.")
+        return redirect("carrinho")
+
+
 class SobreView(TemplateView):
     template_name = "loja/sobre.html"
 
