@@ -16,7 +16,7 @@ from .regras import (desconto_fidelidade, nivel_fidelidade, preco_item, status_p
 
 
 class Encomenda(models.Model):
-    WHATSAPP_NUMERO = "5581995127688"
+    
 
     nome = models.CharField(max_length=100)
     telefone = models.CharField(max_length=20)
