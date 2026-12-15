@@ -3,6 +3,7 @@
 {% block titulo %}Minhas encomendas · Doce Lia{% endblock %}
 
 {% block conteudo %}
+{% include "partials/_fidelidade.html" %}
 <section class="secao">
   <div class="container">
     <h1>Minhas encomendas</h1>
@@ -22,6 +23,16 @@
           <div class="cartao__acoes minhas-encomendas__acoes">
             <a class="btn btn--destaque" href="{{ encomenda.link_whatsapp }}" target="_blank"
                rel="noopener noreferrer">Enviar pelo WhatsApp</a>
+            {% if encomenda.cliente_pode_cancelar %}
+              <details class="confirmar">
+                <summary class="btn btn--secundario">Cancelar encomenda</summary>
+                <form method="post" action="{% url 'cancelar_encomenda' encomenda.id %}">
+                  {% csrf_token %}
+                  <p class="suave">Cancelar a encomenda nº {{ encomenda.id }}? Não dá para desfazer.</p>
+                  <button type="submit" class="btn">Sim, cancelar</button>
+                </form>
+              </details>
+            {% endif %}
             <form method="post" action="{% url 'pedir_de_novo' encomenda.id %}">
               {% csrf_token %}
               <button type="submit" class="btn btn--secundario">Pedir de novo</button>

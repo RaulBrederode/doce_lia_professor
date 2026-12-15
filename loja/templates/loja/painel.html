@@ -19,7 +19,7 @@
 
     {% if producao %}
       <h2>Para produzir</h2>
-      <table class="tabela">
+      <div class="tabela-rolagem"><table class="tabela">
         <thead><tr><th>Qtd</th><th>Item</th></tr></thead>
         <tbody>
           {% for linha in producao %}
@@ -29,11 +29,11 @@
             </tr>
           {% endfor %}
         </tbody>
-      </table>
+      </table></div>
     {% endif %}
 
     <h2>Encomendas</h2>
-    <table class="tabela">
+    <div class="tabela-rolagem"><table class="tabela tabela--larga">
       <thead><tr><th>#</th><th>Cliente</th><th>Itens</th><th>Entrega</th><th>Total</th><th>Status</th><th>Mudar status</th></tr></thead>
       <tbody>
         {% for encomenda in encomendas %}
@@ -67,7 +67,7 @@
           <tr><td colspan="7" class="suave">Nenhuma encomenda para esse dia.</td></tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 {% endblock %}

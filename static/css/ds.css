@@ -110,6 +110,13 @@ img { max-width: 100%; display: block; }
 .tabela { width: 100%; border-collapse: collapse; background: var(--cor-superficie); border-radius: var(--raio); overflow: hidden; box-shadow: var(--sombra); }
 .tabela th, .tabela td { padding: var(--esp-3) var(--esp-4); text-align: left; border-bottom: 1px solid var(--cor-borda); }
 .tabela th { background: var(--lia-folha); color: var(--cor-fundo); }
+/* tabela larga: no celular rola de lado em vez de estourar a página */
+.tabela-rolagem { overflow-x: auto; margin-bottom: var(--esp-6); }
+.tabela--larga { min-width: 44rem; }
+/* confirmar uma ação sem JavaScript: o botão abre a pergunta */
+.confirmar summary { display: block; list-style: none; cursor: pointer; text-align: center; }
+.confirmar summary::-webkit-details-marker { display: none; }
+.confirmar form { display: flex; flex-direction: column; align-items: center; gap: var(--esp-2); margin-top: var(--esp-2); }
 
 /* destaque da página inicial */
 .hero { position: relative; background: var(--cor-faixa-topo); }
@@ -174,6 +181,8 @@ img { max-width: 100%; display: block; }
 @media (max-width: 720px) {
   :root { --titulo-g: 1.875rem; --titulo-m: 1.5rem; }
   .topo .container { flex-direction: column; }
+  .menu { gap: var(--esp-1); justify-content: center; }
+  .menu a, .menu button.link { padding: 0 var(--esp-2); }
   .fidelidade__conteudo { align-items: flex-start; flex-direction: column; gap: var(--esp-3); }
   .fidelidade__niveis { justify-content: flex-start; }
   .hero .container { grid-template-columns: 1fr; }

@@ -2,6 +2,8 @@
 """Dados que toda página recebe. Registrado em TEMPLATES (config/settings.py)."""
 from decimal import Decimal
 
+from django.utils.functional import SimpleLazyObject
+
 from .carrinho import Carrinho, quantidade_dos_itens, soma_dos_itens
 from .choices import NivelFidelidade
 from .regras import GASTO_OURO, GASTO_PRATA, desconto_fidelidade, nivel_fidelidade
@@ -18,13 +20,20 @@ def carrinho(request):
         "carrinho_soma": soma_dos_itens(itens),
         "carrinho_quantidade": quantidade_dos_itens(itens),
     }
+    # Preguiçoso: só consulta o banco nas páginas cujo template usa `fidelidade`.
+    contexto["fidelidade"] = SimpleLazyObject(lambda: situacao_fidelidade(request.user))
+    return contexto
+
+
+def situacao_fidelidade(user):
+    """Nível, gasto e o que falta para o próximo, para a faixa de fidelidade (templates/partials/_fidelidade.html)."""
     fidelidade = {
         "limite_prata": GASTO_PRATA,
         "limite_ouro": GASTO_OURO,
         "autenticado": False,
     }
-    if request.user.is_authenticated and not request.user.is_staff:
-        gasto = request.user.gasto_fidelidade_entregue()
+    if user.is_authenticated and not user.is_staff:
+        gasto = user.gasto_fidelidade_entregue()
         nivel = nivel_fidelidade(gasto)
         faltam = Decimal("0.00")
         proximo = None
@@ -42,6 +51,5 @@ def carrinho(request):
             "proximo": proximo,
         })
     else:
-        fidelidade["equipe"] = request.user.is_authenticated and request.user.is_staff
-    contexto["fidelidade"] = fidelidade
-    return contexto
+        fidelidade["equipe"] = user.is_authenticated and user.is_staff
+    return fidelidade

@@ -48,6 +48,8 @@ Troque o `3.14` pela versão que apareceu no `py -0p`. No VS Code: `Ctrl+Shift+P
 
 O `.env` é local e não deve ser enviado ao Git. Para produção, defina `DEBUG=False`, gere uma `SECRET_KEY` exclusiva com `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`, informe os domínios em `ALLOWED_HOSTS` e as origens HTTPS em `CSRF_TRUSTED_ORIGINS`.
 
+O número que recebe os pedidos pelo WhatsApp fica no `.env`: `WHATSAPP_NUMERO=` com 55, DDD e número, só dígitos.
+
 ## 4. Confira se tudo funciona
 
 ```
@@ -102,6 +104,7 @@ As encomendas e os produtos voltam; o superusuário é criado de novo. O `db.sql
 | `/carrinho/item/<id>/` | (sem página) | loja | Só POST: atualiza a quantidade ou remove um item específico do carrinho |
 | `/carrinho/esvaziar/` | (sem página) | loja | Só POST: esvazia o carrinho da sessão |
 | `/minhas-encomendas/` | Minhas encomendas | loja | Exige login: as encomendas da conta, com status, itens e total |
+| `/minhas-encomendas/<id>/cancelar/` | (sem página) | loja | Só POST: cancela a encomenda da conta enquanto ela está recebida |
 | `/minhas-encomendas/<id>/pedir-de-novo/` | (sem página) | loja | Só POST: põe os itens daquela encomenda no carrinho |
 | `/sobre/` | Sobre | loja | A história da Doce Lia (fictícia) |
 | `/cookies/` | (sem página) | loja | Só POST: recebe Aceitar ou Recusar do aviso de cookies (`ResponderCookiesView`), grava `aviso_cookies` e volta para a página de origem; Recusar apaga as preferências (`loja/cookies.py`) |

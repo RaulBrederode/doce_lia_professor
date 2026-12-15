@@ -11,7 +11,7 @@ from cardapio.choices import Categoria
 from cardapio.models import Produto
 
 from .choices import Forma, NivelFidelidade, StatusEncomenda, Zona
-from .regras import (desconto_fidelidade, nivel_fidelidade, preco_item, status_permitidos,
+from .regras import (cliente_pode_cancelar, desconto_fidelidade, nivel_fidelidade, preco_item, status_permitidos,
                      taxa_entrega, total_encomenda)
 
 
@@ -88,6 +88,10 @@ class Encomenda(models.Model):
 
     def cancelada(self):
         return self.status == StatusEncomenda.CANCELADA
+
+    def cliente_pode_cancelar(self):
+        """RN12. O template chama sem parênteses."""
+        return cliente_pode_cancelar(self.status)
 
     def proximos_status(self):
         """RN09: os status que o painel oferece como botão. O template chama sem parênteses."""

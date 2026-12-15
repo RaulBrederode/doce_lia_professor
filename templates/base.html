@@ -9,8 +9,8 @@
     <link rel="icon" href="{% static 'img/logo.svg' %}?v=20261211-4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Nunito:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/ds.css' %}?v=20261211-6">
-    <link rel="stylesheet" href="{% static 'css/estilo.css' %}?v=20261214-1">
+    <link rel="stylesheet" href="{% static 'css/ds.css' %}?v=20261215-1">
+    <link rel="stylesheet" href="{% static 'css/estilo.css' %}?v=20261215-1">
     <script src="{% static 'js/toast.js' %}" defer></script>
     <script src="{% static 'js/carrinho.js' %}" defer></script>
     <script src="{% static 'js/encomenda.js' %}" defer></script>
@@ -18,7 +18,6 @@
   </head>
   <body>
     {% include "partials/_navbar.html" %}
-    {% include "partials/_fidelidade.html" %}
     <main>
       {% if messages %}
         <div class="container mensagens" data-mensagens-toast>
@@ -35,10 +34,9 @@
       <aside class="aviso-cookies" aria-label="Aviso de cookies">
         <div class="container aviso-cookies__conteudo">
           <p>
-            O <strong>csrftoken</strong> é de segurança: protege os formulários e o site não funciona sem ele.
-            Se você aceitar, guardamos também as suas escolhas da última encomenda, para ela já vir marcada:
-            a forma (entrega ou retirada), a zona, o produto e o tamanho do bolo, e a categoria que você viu
-            no cardápio. Nome, telefone, endereço e sabor nunca vão para cookie. Recusar apaga essas escolhas.
+            O <strong>csrftoken</strong> é de segurança e é obrigatório. Se você aceitar, guardamos também
+            as escolhas da última encomenda (forma, zona, produto, tamanho e categoria). Nome, telefone,
+            endereço e sabor nunca vão para cookie.
           </p>
           <form method="post" action="{% url 'responder_cookies' %}" class="aviso-cookies__botoes">
             {% csrf_token %}

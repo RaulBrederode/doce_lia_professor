@@ -95,6 +95,11 @@ def status_permitidos(atual):
     return []
 
 
+# RN12: o cliente só cancela sozinho enquanto a Dona Lia ainda não confirmou
+def cliente_pode_cancelar(status):
+    return status == StatusEncomenda.RECEBIDA
+
+
 # RF10: total em reais das encomendas de um dia, sem as canceladas
 def total_do_dia(encomendas):
     total = Decimal("0.00")

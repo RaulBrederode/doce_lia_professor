@@ -20,7 +20,7 @@ from .choices import Forma, StatusEncomenda, Zona
 from .cookies import PREFERENCIAS
 from .forms import AdicionarAoCarrinhoForm, DiaDoPainelForm, EncomendaForm, ItemForm
 from .models import Encomenda
-from .regras import status_permitidos, total_do_dia
+from .regras import cliente_pode_cancelar, status_permitidos, total_do_dia
 
 Usuario = get_user_model()
 
@@ -757,3 +757,108 @@ class PedirDeNovoTest(TestCase):
         encomenda = self.encomenda(self.pote)
         self.client.force_login(self.cliente)
         self.assertEqual(self.client.get(reverse("pedir_de_novo", args=[encomenda.id])).status_code, 405)
+
+
+class CancelarEncomendaTest(TestCase):
+    """RN12: o cliente cancela a própria encomenda enquanto ela está recebida."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.pote = Produto.objects.create(nome="Bolo de pote", categoria=Categoria.POTE, preco=Decimal("9.00"))
+        cls.cliente = Usuario.objects.create_user("cliente", password="senha-teste-123")
+        cls.outro = Usuario.objects.create_user("outro", password="senha-teste-123")
+
+    def encomenda(self, usuario=None, status=StatusEncomenda.RECEBIDA):
+        nova = Encomenda.objects.create(nome="Cliente Teste", telefone="(00) 00000-0000", forma=Forma.RETIRADA,
+                                        data_entrega=date.today() + timedelta(days=5), usuario=usuario or self.cliente,
+                                        status=status)
+        nova.itens.create(produto=self.pote, quantidade=1)
+        return nova
+
+    def cancelar(self, encomenda, usuario=None):
+        self.client.force_login(usuario or self.cliente)
+        return self.client.post(reverse("cancelar_encomenda", args=[encomenda.id]))
+
+    def test_regra_so_recebida(self):
+        for status in StatusEncomenda:
+            with self.subTest(status=status):
+                self.assertEqual(cliente_pode_cancelar(status), status == StatusEncomenda.RECEBIDA)
+
+    def test_cancela_a_recebida(self):
+        nova = self.encomenda()
+        resposta = self.cancelar(nova)
+        self.assertRedirects(resposta, reverse("minhas_encomendas"))
+        nova.refresh_from_db()
+        self.assertEqual(nova.status, StatusEncomenda.CANCELADA)
+        self.assertIn("sucesso", [tags for tags, _ in mensagens(resposta)][0])
+
+    def test_confirmada_nao_cancela(self):
+        for status in (StatusEncomenda.CONFIRMADA, StatusEncomenda.PRONTA, StatusEncomenda.ENTREGUE):
+            with self.subTest(status=status):
+                nova = self.encomenda(status=status)
+                resposta = self.cancelar(nova)
+                nova.refresh_from_db()
+                self.assertEqual(nova.status, status)
+                self.assertIn("já foi confirmada", mensagens(resposta)[0][1])
+
+    def test_encomenda_de_outra_conta_da_404(self):
+        nova = self.encomenda()
+        self.assertEqual(self.cancelar(nova, self.outro).status_code, 404)
+        nova.refresh_from_db()
+        self.assertEqual(nova.status, StatusEncomenda.RECEBIDA)
+
+    def test_sem_login_vai_para_o_login_e_get_da_405(self):
+        nova = self.encomenda()
+        url = reverse("cancelar_encomenda", args=[nova.id])
+        self.assertRedirects(self.client.post(url), f"{reverse('login')}?next={url}")
+        self.client.force_login(self.cliente)
+        self.assertEqual(self.client.get(url).status_code, 405)
+
+    def test_botao_so_aparece_na_recebida(self):
+        self.encomenda()
+        self.encomenda(status=StatusEncomenda.CONFIRMADA)
+        self.client.force_login(self.cliente)
+        self.assertContains(self.client.get(reverse("minhas_encomendas")), "Sim, cancelar", count=1)
+
+
+class FaixaDeFidelidadeTest(TestCase):
+    def test_so_aparece_onde_o_desconto_vale(self):
+        self.client.force_login(Usuario.objects.create_user("cliente", password="senha-teste-123"))
+        for nome in ("encomenda", "carrinho", "minhas_encomendas"):
+            with self.subTest(pagina=nome):
+                self.assertContains(self.client.get(reverse(nome)), "Programa Fidelidade Doce Lia")
+        for nome in ("inicio", "sobre"):
+            with self.subTest(pagina=nome):
+                self.assertNotContains(self.client.get(reverse(nome)), "Programa Fidelidade Doce Lia")
+
+
+class MigracaoFidelidadeTest(TestCase):
+    """A 0006 desfaz o efeito da 0005 sobre pedidos antigos."""
+
+    def test_fechadas_voltam_a_bronze_e_abertas_seguem_o_gasto_anterior(self):
+        from importlib import import_module
+
+        from django.apps import apps
+
+        corrigir = import_module("loja.migrations.0006_corrige_fidelidade_pedidos_antigos").corrigir
+        pote = Produto.objects.create(nome="Bolo de pote", categoria=Categoria.POTE, preco=Decimal("350.00"))
+        cliente = Usuario.objects.create_user("cliente", password="senha-teste-123")
+        outro = Usuario.objects.create_user("outro", password="senha-teste-123")
+
+        def criar(usuario, status, nivel):
+            nova = Encomenda.objects.create(nome="Cliente Teste", telefone="(00) 00000-0000", forma=Forma.RETIRADA,
+                                            data_entrega=date.today(), usuario=usuario, status=status,
+                                            nivel_fidelidade=nivel)
+            nova.itens.create(produto=pote, quantidade=2, preco_unitario=Decimal("350.00"))
+            return nova
+
+        entregue = criar(cliente, StatusEncomenda.ENTREGUE, "ouro")  # R$ 700 entregues
+        cancelada = criar(cliente, StatusEncomenda.CANCELADA, "ouro")
+        aberta = criar(cliente, StatusEncomenda.RECEBIDA, "bronze")
+        sem_historico = criar(outro, StatusEncomenda.RECEBIDA, "prata")
+        corrigir(apps, None)
+        niveis = {e.pk: e.nivel_fidelidade for e in Encomenda.objects.all()}
+        self.assertEqual(niveis[entregue.pk], "bronze")
+        self.assertEqual(niveis[cancelada.pk], "bronze")
+        self.assertEqual(niveis[aberta.pk], "ouro")
+        self.assertEqual(niveis[sem_historico.pk], "bronze")

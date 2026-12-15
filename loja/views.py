@@ -19,7 +19,7 @@ from .carrinho import Carrinho, cabe_no_carrinho, quantidade_dos_itens, soma_dos
 from .conferir import data_aceita, data_aceita_para_itens
 from .cookies import (COOKIE_AVISO, VALIDADE_AVISO, apagar_preferencias, encomenda_lembrada, item_lembrado,
                       lembrar_encomenda, lembrar_item)
-from .choices import NivelFidelidade
+from .choices import NivelFidelidade, StatusEncomenda
 from .forms import AdicionarAoCarrinhoForm, DiaDoPainelForm, EncomendaForm, ItemForm
 from .models import Encomenda, ItemEncomenda
 from .regras import desconto_fidelidade, nivel_fidelidade, resumo_de_producao, total_do_dia
@@ -246,6 +246,24 @@ class MinhasEncomendasView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         encomendas = Encomenda.objects.filter(usuario=self.request.user).order_by("-criada_em")
         return encomendas.prefetch_related("itens__produto")
+
+
+class CancelarEncomendaView(LoginRequiredMixin, View):
+    """Botão Cancelar encomenda de Minhas encomendas. Só POST. RN12: encomenda da própria conta e ainda recebida."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, id, *args, **kwargs):
+        encomenda = get_object_or_404(Encomenda, id=id, usuario=request.user)  # de outra conta: 404
+        # O filtro por status vai no próprio UPDATE: se a Dona Lia confirmar no mesmo instante, a confirmação vence.
+        cancelou = Encomenda.objects.filter(pk=encomenda.pk, status=StatusEncomenda.RECEBIDA).update(
+            status=StatusEncomenda.CANCELADA)
+        if cancelou:
+            messages.success(request, f"Encomenda nº {encomenda.id} cancelada.")
+        else:
+            messages.warning(request, f"A encomenda nº {encomenda.id} já foi confirmada. "
+                                      "Para cancelar, fale com a Dona Lia pelo WhatsApp.")
+        return redirect("minhas_encomendas")
 
 
 class PedirDeNovoView(LoginRequiredMixin, View):
