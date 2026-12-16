@@ -4,7 +4,7 @@ Guia para o Claude Code (e para quem programa) neste repositório.
 
 **Doce Lia** é o sistema de uma loja fictícia de doces artesanais: site com cardápio, encomenda gravada no banco, conta do cliente, área da Dona Lia (só equipe) e admin. Projeto didático da UC3 (Programador Web, Senac): código claro, em português, no padrão de mercado.
 
-Pilha: Python 3.12 a 3.14 · Django 5.2.20 · SQLite (`db.sqlite3`) · Pillow · python-dotenv (`.env`, ignorado no Git) · CSS próprio sem framework (Design System em `static/css/`) · JavaScript no toast (`static/js/toast.js`), no carrinho (`static/js/carrinho.js`) e nas máscaras dos formulários (`static/js/mascaras.js`).
+Pilha: Python 3.12 a 3.14 · Django 5.2.20 · SQLite (`db.sqlite3`; PostgreSQL com `DATABASE_URL`, ADR 0009) · Pillow · python-dotenv (`.env`, ignorado no Git) · CSS próprio sem framework (Design System em `static/css/`) · JavaScript no toast (`static/js/toast.js`), no carrinho (`static/js/carrinho.js`) e nas máscaras dos formulários (`static/js/mascaras.js`).
 
 ## Comandos
 
@@ -33,14 +33,14 @@ Lista comentada de todos os comandos: `COMANDOS-DJANGO.md`.
 | `README.md` | subir o projeto do zero | instalação, páginas, pastas, caminho de cada pedido |
 | `COMANDOS-DJANGO.md` | não lembrar o que um comando faz | terminal, venv, pip, manage.py |
 | `docs/regras-de-negocio.md` | antes de mexer em encomenda, data, taxa, tamanho ou status | RN01 a RN10, RF10, acesso e conta do cliente, e onde cada regra vive no código |
-| `docs/adr/README.md` | antes de reverter uma decisão que parece estranha | opções em `choices.py`, mensagens por toast, views em classe, máscara e placeholder, imagem antiga apagada, modal com popover sem JavaScript, usuário customizado (`contas.Usuario`), painel só para equipe e confirmação da encomenda protegida |
+| `docs/adr/README.md` | antes de reverter uma decisão que parece estranha | banco e fotos por variável de ambiente, opções em `choices.py`, mensagens por toast, views em classe, máscara e placeholder, imagem antiga apagada, modal com popover sem JavaScript, usuário customizado (`contas.Usuario`), painel só para equipe e confirmação da encomenda protegida |
 | `.claude/skills/limpar-codigo-morto/` (`/limpar-codigo-morto`) | antes de apagar código, template, CSS ou pacote que parece sem uso | levantamento por script, auditoria pelo agent `auditor-de-codigo-morto`, limpeza por lote aprovado |
 | `/design-system/` (no navegador) | antes de criar ou mudar template ou CSS | cores, fontes, botões, cartões, alertas, toast, botão flutuante e modal, formulário, tabela |
 
 ## Arquitetura
 
 ```
-config/       settings.py (AUTH_USER_MODEL = contas.Usuario) · urls.py (admin/, contas/, cardapio/, o resto vai para a loja)
+config/       settings.py (AUTH_USER_MODEL = contas.Usuario) · hospedagem.py (banco e fotos pelo ambiente) · urls.py (admin/, contas/, cardapio/, o resto vai para a loja)
 contas/       Usuario (AbstractUser + telefone, endereço, zona), CadastroForm, CadastroView, EntrarView, SairView
   mixins.py     SoEquipeMixin: página da equipe (is_staff); sem login vai ao login, cliente volta ao início
 loja/         encomenda e páginas da loja

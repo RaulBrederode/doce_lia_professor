@@ -17,6 +17,8 @@ from django.contrib.messages import constants as messages
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
+from .hospedagem import armazenamentos, banco_pela_url
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -110,12 +112,16 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+# Com DATABASE_URL (PostgreSQL na nuvem) usa ela; sem, o SQLite local. Ver ADR 0009.
+if os.environ.get("DATABASE_URL", "").strip():
+    DATABASES = {"default": banco_pela_url(os.environ["DATABASE_URL"].strip())}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
     }
-}
 
 
 # Password validation
@@ -154,11 +160,22 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+# Destino do collectstatic: a Vercel roda sozinha no build e serve os arquivos pela CDN.
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Media files (uploads: imagens dos produtos do cardápio)
 # https://docs.djangoproject.com/en/5.2/topics/files/
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Com AWS_STORAGE_BUCKET_NAME as fotos vão para um bucket; sem, ficam em media/.
+STORAGES = armazenamentos(os.environ)
+
+# Atrás do proxy da hospedagem (HTTPS terminado fora do Django): o Django confia no cabeçalho do proxy
+# e só envia os cookies de sessão e CSRF por HTTPS. No desenvolvimento (DEBUG=True) nada disso liga.
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 # Login (E21): a Dona Lia vai para o painel e o cliente volta para o início (contas/views.py::EntrarView)
 LOGIN_URL = "login"

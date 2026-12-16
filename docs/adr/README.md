@@ -10,3 +10,4 @@
 | [0006](0006-modal-com-popover-sem-javascript.md) | O carrinho usa o popover do HTML e adiciona itens por AJAX | 2026-12-09 |
 | [0007](0007-usuario-customizado-no-app-contas.md) | O usuário do sistema é o `contas.Usuario` (AbstractUser com telefone, endereço e zona) e a área da Dona Lia exige `is_staff` | 2026-12-10 |
 | [0008](0008-confirmacao-da-encomenda-so-para-quem-pode.md) | A confirmação da encomenda só abre para a equipe, o dono da conta ou quem a fez neste navegador (404 para o resto) | 2026-12-10 |
+| [0009](0009-banco-e-fotos-por-ambiente.md) | O banco (`DATABASE_URL`) e as fotos (`AWS_STORAGE_BUCKET_NAME`) vêm do ambiente; SQLite e `media/` ficam só no desenvolvimento | 2026-12-16 |

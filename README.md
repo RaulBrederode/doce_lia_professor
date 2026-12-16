@@ -60,6 +60,7 @@ python manage.py runserver
 
 O `check` diz `no issues (0 silenced)`; o `migrate` cria o `db.sqlite3` e aplica as migrações (o banco não vem no repositório: cada um gera o seu). Abra as páginas da tabela abaixo.
 
+
 ## 5. Crie o seu superusuário
 
 O banco vem **sem nenhum usuário**. Com o servidor parado:
@@ -90,6 +91,37 @@ python manage.py createsuperuser
 As encomendas e os produtos voltam; o superusuário é criado de novo. O `db.sqlite3.antes-e21` fica guardado até você conferir que está tudo lá.
 
 ---
+
+## Publicar na Vercel
+
+O projeto roda como função da Vercel, que detecta o `manage.py` e usa o `config.wsgi.application`. O disco da Vercel não guarda dados, então o banco e as fotos ficam em serviços externos (ADR 0009). No computador nada disso é necessário: sem as variáveis, vale o SQLite e a pasta `media/`.
+
+1. **Banco PostgreSQL na nuvem** (Neon, Supabase ou o da própria Vercel). Copie a URL de conexão.
+2. **Bucket para as fotos**, S3 ou compatível (Cloudflare R2, Supabase Storage). Deixe a leitura pública e crie uma chave de acesso.
+3. **Variáveis de ambiente** no painel do projeto na Vercel (Settings › Environment Variables), sem aspas:
+
+| Variável | Valor |
+|---|---|
+| `DEBUG` | `False` |
+| `SECRET_KEY` | uma chave nova e longa (comando na seção 3) |
+| `ALLOWED_HOSTS` | `.vercel.app` e o seu domínio, se tiver |
+| `CSRF_TRUSTED_ORIGINS` | `https://seu-projeto.vercel.app` |
+| `DATABASE_URL` | a URL do passo 1 |
+| `AWS_STORAGE_BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | do passo 2; se o serviço não for a AWS, acrescente `AWS_S3_ENDPOINT_URL` e `AWS_S3_REGION_NAME` |
+| `WHATSAPP_NUMERO` | 55 + DDD + número, só dígitos |
+
+4. **Crie as tabelas e o administrador no banco da nuvem**, uma vez, do seu computador. No PowerShell, com o ambiente virtual ativado:
+
+```
+$env:DATABASE_URL="a url do passo 1"
+python manage.py migrate
+python manage.py createsuperuser
+```
+
+   O `migrate` não roda sozinho no deploy. Para levar os produtos que já cadastrou, use `python manage.py dumpdata cardapio --natural-foreign -o produtos.json` no banco local e `python manage.py loaddata produtos.json` no da nuvem (com a variável acima); depois reenvie as fotos pelo admin.
+5. **Importe o repositório** na Vercel e faça o deploy. Ela instala o `requirements.txt` e roda o `collectstatic` sozinha.
+
+Se a página abrir sem as cores, confira `DEBUG=False` e se o build terminou sem erro. Se o formulário der erro 403 (CSRF), confira `CSRF_TRUSTED_ORIGINS` com `https://`.
 
 ## As páginas
 
@@ -147,6 +179,7 @@ doce-lia-sistema/
 ├── docs/                  ← regras-de-negocio.md e adr/ (decisões)
 ├── config/
 │   ├── settings.py        ← apps contas, loja e cardapio, AUTH_USER_MODEL, templates, static, media, login, mensagens
+│   ├── hospedagem.py      ← banco (DATABASE_URL) e fotos (bucket) pelo ambiente, para publicar
 │   └── urls.py            ← admin/, contas/, cardapio/ e o include da loja
 ├── contas/
 │   ├── models.py          ← Usuario (AbstractUser + telefone, endereço, zona)

@@ -12,3 +12,5 @@ db.sqlite3*
 db_backup.sqlite3
 # Imagens enviadas pelo admin (uploads)
 media/
+# Gerado pelo collectstatic
+staticfiles/
