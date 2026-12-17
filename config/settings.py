@@ -178,9 +178,11 @@ STORAGES = {
 
 
 # Atrás do proxy da hospedagem (HTTPS terminado fora do Django): o Django confia no cabeçalho do proxy
-# e só envia os cookies de sessão e CSRF por HTTPS. No desenvolvimento (DEBUG=True) nada disso liga.
+# e aplica as proteções HTTPS. O HSTS começa com uma hora; aumente após confirmar o HTTPS no domínio.
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 3600
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 

@@ -12,7 +12,7 @@ Hospedagem serverless, como a Vercel, roda o Django como função: o disco não 
 - **`DATABASE_URL`** (`postgresql://usuario:senha@host:5432/banco`): se existe, o banco é o PostgreSQL dela (`banco_pela_url`); se não, o SQLite local como sempre.
 - **`AWS_STORAGE_BUCKET_NAME`**: se existe, as fotos vão para um bucket S3 ou compatível (`armazenamentos`, com `django-storages`); se não, ficam em `media/`. As fotos são públicas: URL simples, sem assinatura, e nome repetido ganha sufixo.
 - **`STATIC_ROOT`** fixo em `staticfiles/` (ignorado no Git): a Vercel roda o `collectstatic` no build e serve pela CDN.
-- Com `DEBUG=False`, o Django confia no cabeçalho `X-Forwarded-Proto` do proxy e só envia os cookies de sessão e CSRF por HTTPS.
+- Com `DEBUG=False`, o Django confia no cabeçalho `X-Forwarded-Proto` do proxy, redireciona para HTTPS, protege os cookies de sessão e CSRF e ativa HSTS por uma hora. O período inicial deve ser aumentado somente depois de confirmar que o domínio funciona integralmente por HTTPS.
 
 Sem nenhuma variável, o projeto roda exatamente como antes.
 

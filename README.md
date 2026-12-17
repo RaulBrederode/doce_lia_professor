@@ -46,7 +46,7 @@ copy .env.example .env
 
 Troque o `3.14` pela versão que apareceu no `py -0p`. No VS Code: `Ctrl+Shift+P` › **Python: Select Interpreter** › o que termina em `.venv\Scripts\python.exe`.
 
-O `.env` é local e não deve ser enviado ao Git. Para produção, defina `DEBUG=False`, gere uma `SECRET_KEY` exclusiva com `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`, informe os domínios em `ALLOWED_HOSTS` e as origens HTTPS em `CSRF_TRUSTED_ORIGINS`.
+O `.env` é local e não deve ser enviado ao Git. Para produção, defina `DEBUG=False`, gere uma `SECRET_KEY` exclusiva com `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`, informe os domínios em `ALLOWED_HOSTS` e as origens HTTPS em `CSRF_TRUSTED_ORIGINS`. Com `DEBUG=False`, o Django redireciona para HTTPS, protege os cookies de sessão e CSRF e ativa HSTS por uma hora. Publique somente quando o domínio estiver funcionando integralmente por HTTPS; depois de confirmar, o período de HSTS pode ser aumentado em `config/settings.py`. O `check --deploy` ainda pode avisar sobre subdomínios e preload de HSTS: só habilite essas opções se todos os subdomínios usarem HTTPS e houver intenção de solicitar o preload.
 
 O número que recebe os pedidos pelo WhatsApp fica no `.env`: `WHATSAPP_NUMERO=` com 55, DDD e número, só dígitos.
 

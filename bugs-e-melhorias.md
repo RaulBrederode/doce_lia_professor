@@ -15,8 +15,8 @@ Atualizado em 11/12/2026. Bugs corrigidos estão separados das melhorias ainda r
 
 ### Antes de publicar
 
-- **Completar a configuração de produção:** `manage.py check --deploy` ainda aponta seis avisos no ambiente local: HSTS, redirecionamento para HTTPS, `SECRET_KEY` de desenvolvimento, cookies seguros de sessão e CSRF e `DEBUG=True`. Antes da publicação, configurar HTTPS e os cookies seguros; habilitar HSTS somente depois de confirmar que o domínio funciona integralmente por HTTPS.
 - **Configurar valores reais no ambiente de hospedagem:** usar uma `SECRET_KEY` exclusiva, `DEBUG=False`, os domínios corretos em `ALLOWED_HOSTS` e as origens HTTPS em `CSRF_TRUSTED_ORIGINS`. Não publicar o `.env`.
+- **Revisar HSTS para subdomínios e preload:** `check --deploy` pode avisar sobre essas opções; habilitá-las somente se todos os subdomínios usarem HTTPS e houver intenção de solicitar o preload.
 - **Trocar os dados de contato fictícios** do rodapé pelos canais reais antes de abrir o site ao público.
 
 ### Experiência e testes
@@ -28,4 +28,4 @@ Atualizado em 11/12/2026. Bugs corrigidos estão separados das melhorias ainda r
 - `python manage.py test`: 98 testes passaram.
 - `python manage.py check`: sem problemas.
 - `python manage.py makemigrations --check --dry-run`: nenhuma migração pendente.
-- `python manage.py check --deploy`: seis avisos de configuração de produção, listados acima; não impedem o uso local.
+- `python manage.py check --deploy`: deve ser executado com as variáveis de produção para validar a publicação; no ambiente local, os avisos de produção são esperados. HSTS para subdomínios e preload exigem decisão específica antes de eliminar os avisos correspondentes.
