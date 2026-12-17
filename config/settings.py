@@ -86,6 +86,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # entrega o CSS e as imagens no ar
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -168,7 +169,13 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 # Com AWS_STORAGE_BUCKET_NAME as fotos vão para um bucket; sem, ficam em media/.
-STORAGES = armazenamentos(os.environ)
+# STORAGES = armazenamentos(os.environ)
+STORAGES = {
+    "default": { "BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": { "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"
+    }
+}
+
 
 # Atrás do proxy da hospedagem (HTTPS terminado fora do Django): o Django confia no cabeçalho do proxy
 # e só envia os cookies de sessão e CSRF por HTTPS. No desenvolvimento (DEBUG=True) nada disso liga.
