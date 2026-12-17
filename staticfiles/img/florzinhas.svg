@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40">
+  <g fill="#E8806A">
+    <circle cx="12" cy="14" r="6"/><circle cx="12" cy="26" r="6"/><circle cx="6" cy="20" r="6"/><circle cx="18" cy="20" r="6"/>
+  </g><circle cx="12" cy="20" r="3" fill="#F3D58A"/>
+  <g fill="#F3D58A">
+    <circle cx="48" cy="7" r="6"/><circle cx="48" cy="19" r="6"/><circle cx="42" cy="13" r="6"/><circle cx="54" cy="13" r="6"/>
+  </g><circle cx="48" cy="13" r="3" fill="#B84A33"/>
+  <g fill="#E8806A">
+    <circle cx="84" cy="14" r="6"/><circle cx="84" cy="26" r="6"/><circle cx="78" cy="20" r="6"/><circle cx="90" cy="20" r="6"/>
+  </g><circle cx="84" cy="20" r="3" fill="#F3D58A"/>
+  <g fill="#F3D58A">
+    <circle cx="120" cy="7" r="6"/><circle cx="120" cy="19" r="6"/><circle cx="114" cy="13" r="6"/><circle cx="126" cy="13" r="6"/>
+  </g><circle cx="120" cy="13" r="3" fill="#B84A33"/>
+  <g fill="#E8806A">
+    <circle cx="148" cy="14" r="6"/><circle cx="148" cy="26" r="6"/><circle cx="142" cy="20" r="6"/><circle cx="154" cy="20" r="6"/>
+  </g><circle cx="148" cy="20" r="3" fill="#F3D58A"/>
+</svg>
