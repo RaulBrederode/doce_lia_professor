@@ -41,14 +41,14 @@ def env_lista(nome):
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-DEBUG = env_bool("DEBUG", True)
+DEBUG = env_bool("DJANGO_DEBUG", env_bool("DEBUG", True))
 
-SECRET_KEY = os.environ.get("SECRET_KEY", "").strip()
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", os.environ.get("SECRET_KEY", "")).strip()
 if not SECRET_KEY:
     if DEBUG:
         SECRET_KEY = "django-insecure-local-development-only"
     else:
-        raise ImproperlyConfigured("Defina SECRET_KEY no ambiente quando DEBUG=False.")
+        raise ImproperlyConfigured("Defina DJANGO_SECRET_KEY no ambiente quando DJANGO_DEBUG=False.")
 
 ALLOWED_HOSTS = env_lista("ALLOWED_HOSTS")
 if not ALLOWED_HOSTS and DEBUG:
@@ -58,6 +58,13 @@ elif not ALLOWED_HOSTS:
 
 CSRF_TRUSTED_ORIGINS = env_lista("CSRF_TRUSTED_ORIGINS")
 
+if "WEBSITE_HOSTNAME" in os.environ:
+    hostname = os.environ["WEBSITE_HOSTNAME"].strip()
+    if hostname and hostname not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(hostname)
+    origem = f"https://{hostname}"
+    if hostname and origem not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(origem)
 
 # Application definition
 
@@ -78,6 +85,7 @@ AUTH_USER_MODEL = "contas.Usuario"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -110,12 +118,24 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+if os.environ.get("DBHOST"):
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "HOST": os.environ["DBHOST"],
+            "NAME": os.environ["DBNAME"],
+            "USER": os.environ["DBUSER"],
+            "PASSWORD": os.environ["DBPASS"],
+            "OPTIONS": {"sslmode": "require"},
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # Password validation
@@ -154,6 +174,11 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 # Media files (uploads: imagens dos produtos do cardápio)
 # https://docs.djangoproject.com/en/5.2/topics/files/
@@ -179,3 +204,6 @@ MESSAGE_TAGS = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 WHATSAPP_NUMERO = os.environ.get("WHATSAPP_NUMERO", "5500000000000")
+
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG

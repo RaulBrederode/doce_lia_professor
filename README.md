@@ -46,7 +46,7 @@ copy .env.example .env
 
 Troque o `3.14` pela versão que apareceu no `py -0p`. No VS Code: `Ctrl+Shift+P` › **Python: Select Interpreter** › o que termina em `.venv\Scripts\python.exe`.
 
-O `.env` é local e não deve ser enviado ao Git. Para produção, defina `DEBUG=False`, gere uma `SECRET_KEY` exclusiva com `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`, informe os domínios em `ALLOWED_HOSTS` e as origens HTTPS em `CSRF_TRUSTED_ORIGINS`.
+O `.env` é local e não deve ser enviado ao Git. Para produção, defina `DJANGO_DEBUG=False`, gere uma `DJANGO_SECRET_KEY` exclusiva com `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"` e informe os domínios em `ALLOWED_HOSTS` e as origens HTTPS em `CSRF_TRUSTED_ORIGINS`. Na Azure, o nome do site também é aceito automaticamente pela variável `WEBSITE_HOSTNAME`; o banco usa `DBHOST`, `DBNAME`, `DBUSER` e `DBPASS`.
 
 O número que recebe os pedidos pelo WhatsApp fica no `.env`: `WHATSAPP_NUMERO=` com 55, DDD e número, só dígitos.
 
